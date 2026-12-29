@@ -868,28 +868,39 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Digital brass inclinometer readout plate below hub
-      const plateY = 172;
-      ctx.fillStyle = 'rgba(6, 14, 31, 0.88)';
-      this._roundRect(ctx, -64, plateY - 22, 128, 44, 12);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(231, 194, 104, 0.65)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      // Interactive mallet-pitch inclinometer dial below central hub
+      const maxDeg = (state.level && state.level.maxTiltDeg) || C.DEFAULT_MAX_TILT_DEG;
+      if (MI.inclinometer && typeof MI.inclinometer.drawMalletPitchInclinometer === 'function') {
+        MI.inclinometer.drawMalletPitchInclinometer(ctx, {
+          tiltDeg: state.tiltDeg,
+          maxTiltDeg: maxDeg,
+          x: 0,
+          y: 178,
+          radius: 66
+        });
+      } else {
+        const plateY = 172;
+        ctx.fillStyle = 'rgba(6, 14, 31, 0.88)';
+        this._roundRect(ctx, -64, plateY - 22, 128, 44, 12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(231, 194, 104, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
 
-      const sign = state.tiltDeg > 0.04 ? '+' : '';
-      const formatted = `${sign}${state.tiltDeg.toFixed(1)}°`;
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = Math.abs(state.tiltDeg) > ((state.level && state.level.maxTiltDeg) || 28) * 0.88
-        ? COLORS.goldBright
-        : COLORS.tealBright;
-      ctx.fillText(formatted, 0, plateY - 1);
+        const sign = state.tiltDeg > 0.04 ? '+' : '';
+        const formatted = `${sign}${state.tiltDeg.toFixed(1)}°`;
+        ctx.font = '700 20px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = Math.abs(state.tiltDeg) > maxDeg * 0.88
+          ? COLORS.goldBright
+          : COLORS.tealBright;
+        ctx.fillText(formatted, 0, plateY - 1);
 
-      ctx.font = '600 8px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(188, 200, 220, 0.68)';
-      ctx.fillText('INCLINATION', 0, plateY + 15);
+        ctx.font = '600 8px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(188, 200, 220, 0.68)';
+        ctx.fillText('INCLINATION', 0, plateY + 15);
+      }
 
       ctx.restore();
     }
