@@ -478,7 +478,8 @@
       st.resonance = C.MAX_RESONANCE;
       st.lastResult = null;
       if (this.dampener) {
-        this.dampener.reset(84 + level.id * 4);
+        this.dampener.windowHalfWidth = level.dampenerWindow || 0.2;
+        this.dampener.reset(level.dampenerBpm || (84 + level.id * 4));
       }
       resetKinematics(st);
 

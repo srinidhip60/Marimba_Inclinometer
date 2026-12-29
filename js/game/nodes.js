@@ -111,6 +111,28 @@
     const nodes = [];
     const levelId = (level && level.id) || 1;
 
+    // Level 1 tutorial: exactly 2 charged nodes (1 positive teal, 1 negative gold)
+    if (levelId === 1 && list.length >= 2) {
+      const posNode = createNode({
+        id: 'L1-N1+',
+        charge: CHARGE.POSITIVE,
+        t: 0.34,
+        phase: 0
+      });
+      assignNodeToRail(posNode, list[0].id, nodes, railsById, posNode.t);
+      nodes.push(posNode);
+
+      const negNode = createNode({
+        id: 'L1-N2-',
+        charge: CHARGE.NEGATIVE,
+        t: 0.66,
+        phase: 1.2
+      });
+      assignNodeToRail(negNode, list[1].id, nodes, railsById, negNode.t);
+      nodes.push(negNode);
+      return nodes;
+    }
+
     for (let i = 0; i < list.length; i++) {
       const rail = list[i];
       const posNode = createNode({

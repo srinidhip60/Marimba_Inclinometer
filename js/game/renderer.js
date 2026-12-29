@@ -157,6 +157,18 @@
         if (state.dampener && typeof state.dampener.draw === 'function') {
           state.dampener.draw(ctx, this.pivotX, 92, 260);
         }
+        if (state.level.id === 1 && state.mode === 'GAMEPLAY') {
+          ctx.save();
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(246, 223, 152, 0.85)';
+          ctx.fillText(
+            'STAGE 1 GUIDE: Tilt (A/D or ←/→) when OFF-BEAT is OPEN · Drag (+/−) nodes · Stay Balanced to Win',
+            this.pivotX,
+            this.height - 20
+          );
+          ctx.restore();
+        }
       }
 
       // Transform into world scale centered on pivot
