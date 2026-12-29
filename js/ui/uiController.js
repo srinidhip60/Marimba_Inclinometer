@@ -621,7 +621,10 @@
     _populateVictory(res) {
       this.activeResultLevelId = res.level.id;
       this.victoryTitle.textContent = res.level.title;
-      this.victorySubtitle.textContent = `Resonance preserved · +${res.integrityBonus} integrity bonus · ${res.perfectCount} perfect strikes`;
+      const achText = Array.isArray(res.achievements) && res.achievements.length
+        ? ` · ${res.achievements.join(', ')}`
+        : '';
+      this.victorySubtitle.textContent = `Rhythm ${res.rhythmPct ?? 100}% · Balance ${res.balancePct ?? 100}% · Moves ${res.moves ?? 0}${achText}`;
       this.victoryStars.innerHTML = renderStarRow(res.stars, true);
       this.victoryScore.textContent = res.score.toLocaleString();
       this.victoryBest.textContent = res.bestScore.toLocaleString();

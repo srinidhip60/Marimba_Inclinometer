@@ -877,9 +877,20 @@
     _finishVictory() {
       const st = this.state;
       const integrityBonus = Math.round(st.resonance * 4);
-      st.score += integrityBonus;
+      const rhythmPct = this.dampener ? this.dampener.getAccuracyPct() : 100;
+      const balancePct = st.stability ? st.stability.balancePct : 100;
+      const rhythmBonus = Math.round(rhythmPct * 2.5);
+      const stabilityBonus = Math.round(balancePct * 2);
+      const moveBonus = Math.max(0, 300 - (st.moves || 0) * 18);
+      st.score += integrityBonus + rhythmBonus + stabilityBonus + moveBonus;
 
       const stars = computeStarRating(st.score, st.level.starThresholds);
+      const achievements = [];
+      if (stars === 3) achievements.push('Virtuoso');
+      if (rhythmPct >= 85) achievements.push('Off-Beat Master');
+      if (balancePct >= 80) achievements.push('Steady Hand');
+      if (st.level.id === 5) achievements.push('Grand Finale');
+
       const saved = MI.storage.saveLevelResult(st.level.id, st.score, stars, st.maxCombo);
       const result = {
         level: st.level,
@@ -888,7 +899,11 @@
         stars,
         maxCombo: st.maxCombo,
         perfectCount: st.perfectCount,
-        integrityBonus
+        integrityBonus,
+        rhythmPct,
+        balancePct,
+        moves: st.moves || 0,
+        achievements
       };
       st.lastResult = result;
       st.stagePulse = 1;
