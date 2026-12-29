@@ -99,6 +99,7 @@
         logicalHeight: C.LOGICAL_HEIGHT
       });
       this.particles = new MI.ParticleSystem();
+      this.dampener = MI.AcousticDampener ? new MI.AcousticDampener() : null;
       this.input = new MI.InputManager(this.canvas);
       this.fsm = new MI.StateMachine(STATES.MENU);
       this.callbacks = callbacks;
@@ -476,6 +477,9 @@
       st.perfectCount = 0;
       st.resonance = C.MAX_RESONANCE;
       st.lastResult = null;
+      if (this.dampener) {
+        this.dampener.reset(84 + level.id * 4);
+      }
       resetKinematics(st);
 
       this._setupStepTarget(0);
@@ -572,7 +576,24 @@
       st.stagePulse = Math.max(0, st.stagePulse - dt * 1.6);
       st.mutedCooldown = Math.max(0, st.mutedCooldown - dt);
 
-      MI.physics.stepTilt(st, this.input, st.level, dt);
+      if (this.dampener) {
+        this.dampener.update(dt);
+        const tiltDir = this.input.getTiltDirection();
+        const open = this.dampener.isWindowOpen();
+        if (tiltDir !== 0) {
+          this.dampener.recordAttempt(open);
+        }
+        // Apply inclinometer adjustment only during valid off-beat timing windows
+        if (open || tiltDir === 0) {
+          MI.physics.stepTilt(st, this.input, st.level, dt);
+        } else {
+          // Gently dampen tilt when player pushes outside the rhythm window
+          MI.physics.stepTilt(st, this.input, st.level, dt * 0.18);
+        }
+        st.dampener = this.dampener;
+      } else {
+        MI.physics.stepTilt(st, this.input, st.level, dt);
+      }
       if (MI.stability) {
         st.stability = MI.stability.evaluateNetwork(
           st.rails,

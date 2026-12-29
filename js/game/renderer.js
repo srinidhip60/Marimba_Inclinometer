@@ -154,6 +154,9 @@
       const isMenuView = state.mode === 'MENU' || state.mode === 'LEVEL_SELECT' || state.mode === 'menu';
       if (state.level && !isMenuView) {
         this._drawPhraseRibbon(ctx, w, state);
+        if (state.dampener && typeof state.dampener.draw === 'function') {
+          state.dampener.draw(ctx, this.pivotX, 92, 260);
+        }
       }
 
       // Transform into world scale centered on pivot
