@@ -31,6 +31,8 @@
       mode: STATES.MENU,
       level: initialLevel,
       bars: [],
+      rails: [],
+      activeRailIndex: 0,
       ball: MI.entities.createBall(0),
       elapsed: 0,
       userTiltDeg: 0,
@@ -281,6 +283,8 @@
       const showcaseLevel = MI.LEVELS[0];
       this.state.level = showcaseLevel;
       this.state.bars = MI.entities.buildBars(showcaseLevel);
+      this.state.rails = MI.rails ? MI.rails.buildLevelRails(showcaseLevel) : [];
+      this.state.activeRailIndex = 0;
       this.state.ball = MI.entities.createBall(0);
       this.state.targetBarIndex = 3;
       this.state.nextBarIndex = 5;
@@ -297,6 +301,8 @@
       const st = this.state;
       st.level = level;
       st.bars = MI.entities.buildBars(level);
+      st.rails = MI.rails ? MI.rails.buildLevelRails(level) : [];
+      st.activeRailIndex = 0;
       const startBar = st.bars[Math.min(st.bars.length - 1, Math.floor(st.bars.length / 2))];
       st.ball = MI.entities.createBall(startBar.x);
       st.score = 0;
@@ -316,6 +322,9 @@
       const st = this.state;
       const level = st.level;
       st.stepIndex = stepIndex;
+      st.activeRailIndex = st.rails.length > 0
+        ? Math.min(st.rails.length - 1, Math.floor((stepIndex / Math.max(1, level.sequence.length)) * st.rails.length))
+        : 0;
       st.targetBarIndex = level.sequence[stepIndex];
       st.nextBarIndex = stepIndex + 1 < level.sequence.length ? level.sequence[stepIndex + 1] : -1;
       st.targetTimer = level.targetDuration;

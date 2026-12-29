@@ -102,6 +102,29 @@
         ctx.translate(sx, sy);
       }
 
+      // Draw interconnected switchback marimba rails in logical 1280x720 space
+      if (MI.rails && Array.isArray(state.rails) && state.rails.length > 0) {
+        const isMenuBg = state.mode === 'MENU' || state.mode === 'LEVEL_SELECT' || state.mode === 'menu';
+        ctx.save();
+        if (!this.isLogical) {
+          // Map logical 1280x720 rail coordinates cleanly onto responsive menu canvas
+          const rx = w / 1280;
+          const ry = h / 720;
+          const rs = Math.min(rx, ry);
+          ctx.translate((w - 1280 * rs) / 2, (h - 720 * rs) / 2);
+          ctx.scale(rs, rs);
+        }
+        MI.rails.drawRailNetwork(ctx, state.rails, {
+          time: state.elapsed,
+          stagePulse: state.stagePulse || 0,
+          activeIndex: state.activeRailIndex || 0,
+          alpha: isMenuBg ? 0.42 : 0.72,
+          showAngleMarkings: !isMenuBg,
+          extraTiltDeg: isMenuBg ? 0 : state.tiltDeg * 0.12
+        });
+        ctx.restore();
+      }
+
       // Draw phrase ribbon across upper center during active/result gameplay states
       const isMenuView = state.mode === 'MENU' || state.mode === 'LEVEL_SELECT' || state.mode === 'menu';
       if (state.level && !isMenuView) {
