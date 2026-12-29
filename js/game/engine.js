@@ -56,6 +56,7 @@
       perfectCount: 0,
       resonance: C.MAX_RESONANCE,
       shake: 0,
+      stagePulse: 0,
       mutedCooldown: 0,
       lastHudPush: 0,
       lastResult: null
@@ -74,6 +75,7 @@
     state.pendulumVel = 0;
     state.bubblePos = 0;
     state.shake = 0;
+    state.stagePulse = 0;
     state.holdTime = 0;
     state.holdProgress = 0;
     state.mutedCooldown = 0;
@@ -384,6 +386,7 @@
       }
 
       this._decayBars(dt);
+      this.state.stagePulse = Math.max(0, this.state.stagePulse - dt * 1.4);
       this.particles.update(dt, this.settings.reducedMotion);
     }
 
@@ -392,6 +395,7 @@
       const st = this.state;
       st.elapsed += dt;
       st.shake = Math.max(0, st.shake - dt * 2.8);
+      st.stagePulse = Math.max(0, st.stagePulse - dt * 1.6);
       st.mutedCooldown = Math.max(0, st.mutedCooldown - dt);
 
       MI.physics.stepTilt(st, this.input, st.level, dt);
@@ -541,6 +545,7 @@
       bar.glow = Math.max(bar.glow, strength);
       bar.depress = Math.max(bar.depress, strength);
       bar.vibrate = Math.max(bar.vibrate, strength);
+      this.state.stagePulse = Math.min(1, Math.max(this.state.stagePulse, strength * 0.65));
     }
 
     _decayBars(dt) {
@@ -646,6 +651,7 @@
         integrityBonus
       };
       st.lastResult = result;
+      st.stagePulse = 1;
 
       MI.audio.playVictory();
       this.particles.spawnRipple(this.renderer.pivotX, this.renderer.pivotY, C.COLORS.goldBright, 260, 3.2);

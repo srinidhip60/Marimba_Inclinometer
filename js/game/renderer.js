@@ -23,6 +23,7 @@
       this.scale = 1;
       this.pivotX = this.width / 2;
       this.pivotY = this.isLogical ? 392 : 390;
+      this.amphitheater = MI.AmphitheaterBackdrop ? new MI.AmphitheaterBackdrop() : null;
     }
 
     resize() {
@@ -75,7 +76,23 @@
       const h = this.height;
 
       ctx.save();
-      this._drawBackdrop(ctx, w, h, state.elapsed);
+      if (this.amphitheater) {
+        this.amphitheater.draw(
+          ctx,
+          w,
+          h,
+          this.pivotX,
+          this.pivotY,
+          this.scale,
+          state.elapsed,
+          {
+            reducedMotion: Boolean(settings.reducedMotion),
+            stagePulse: state.stagePulse || 0
+          }
+        );
+      } else {
+        this._drawBackdrop(ctx, w, h, state.elapsed);
+      }
       particles.drawAmbient(ctx, w, h, state.elapsed);
 
       // Subtle impact screen shake
