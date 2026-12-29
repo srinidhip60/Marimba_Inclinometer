@@ -1,0 +1,79 @@
+/* ============================================================================
+   MARIMBA INCLINOMETER — Design Tokens & Theme Variables
+   Palette: Midnight Navy · Luminous Teal · Burnished Gold
+   ============================================================================ */
+
+:root {
+  /* Core Midnight Navy Surfaces */
+  --navy-950: #040914;
+  --navy-900: #060e1f;
+  --navy-850: #09152b;
+  --navy-800: #0c1b36;
+  --navy-700: #11264a;
+  --navy-600: #183462;
+  --navy-glass: rgba(9, 21, 43, 0.78);
+  --navy-glass-strong: rgba(7, 16, 34, 0.90);
+
+  /* Luminous Teal Accents */
+  --teal-600: #0a7a78;
+  --teal-500: #0fa6a2;
+  --teal-400: #19cbc5;
+  --teal-300: #5ef2e8;
+  --teal-200: #9efaf4;
+  --teal-glow: rgba(25, 203, 197, 0.36);
+  --teal-subtle: rgba(25, 203, 197, 0.14);
+
+  /* Burnished Gold Accents */
+  --gold-700: #7f5a18;
+  --gold-600: #a87b26;
+  --gold-500: #cfa041;
+  --gold-400: #e7c268;
+  --gold-300: #f6df98;
+  --gold-200: #fcf0c7;
+  --gold-glow: rgba(231, 194, 104, 0.36);
+  --gold-subtle: rgba(231, 194, 104, 0.13);
+
+  /* Semantic Feedback */
+  --danger-400: #ef6f6c;
+  --danger-subtle: rgba(239, 111, 108, 0.16);
+  --success-400: #4de0b2;
+
+  /* Text Hierarchy */
+  --text-primary: #f5efe0;
+  --text-secondary: #bcc8dc;
+  --text-muted: #7f92b3;
+  --text-gold: #f0d07e;
+  --text-teal: #6ef0e8;
+
+  /* Borders */
+  --border-gold: rgba(231, 194, 104, 0.32);
+  --border-gold-strong: rgba(246, 223, 152, 0.58);
+  --border-teal: rgba(25, 203, 197, 0.30);
+  --border-subtle: rgba(188, 200, 220, 0.14);
+
+  /* Typography */
+  --font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Elevation */
+  --shadow-lg: 0 24px 64px rgba(2, 6, 16, 0.72);
+  --shadow-md: 0 12px 32px rgba(2, 6, 16, 0.52);
+  --shadow-gold: 0 0 28px rgba(231, 194, 104, 0.24), 0 10px 26px rgba(2, 6, 16, 0.55);
+  --shadow-teal: 0 0 24px rgba(25, 203, 197, 0.22);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Transitions */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms var(--ease-luxury);
+  --t-base: 280ms var(--ease-luxury);
+  --t-slow: 480ms var(--ease-luxury);
+
+  /* Layout */
+  --safe-pad: clamp(14px, 3vw, 28px);
+}

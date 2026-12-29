@@ -1,0 +1,427 @@
+/* ============================================================================
+   MARIMBA INCLINOMETER — Reusable Luxury UI Components
+   ============================================================================ */
+
+/* -------- Ornamental Frame Panel -------- */
+.panel {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 2 * var(--safe-pad));
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, rgba(13, 29, 58, 0.90) 0%, rgba(6, 14, 31, 0.94) 100%);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(252, 240, 199, 0.14);
+  overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(125deg, rgba(25, 203, 197, 0.09) 0%, transparent 32%),
+    linear-gradient(305deg, rgba(231, 194, 104, 0.08) 0%, transparent 35%);
+}
+
+.panel--narrow {
+  width: min(640px, 100%);
+}
+
+.panel--compact {
+  width: min(460px, 100%);
+}
+
+.panel__header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(231, 194, 104, 0.18);
+  background: linear-gradient(180deg, rgba(25, 203, 197, 0.06), transparent);
+}
+
+.panel__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.panel__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--teal-300);
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-200);
+}
+
+.panel__body {
+  position: relative;
+  z-index: 1;
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.panel__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid rgba(231, 194, 104, 0.14);
+  background: rgba(4, 9, 20, 0.42);
+}
+
+/* -------- Buttons -------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    transform var(--t-fast),
+    box-shadow var(--t-fast),
+    border-color var(--t-fast),
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 250, 224, 0.24) 50%, transparent 78%);
+  transform: translateX(-115%);
+  transition: transform 520ms var(--ease-luxury);
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  transform: translateX(115%);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Primary Burnished Gold CTA */
+.btn--primary {
+  background: linear-gradient(145deg, #f7e19c 0%, #e1b758 48%, #b9892d 100%);
+  color: #0b1426;
+  border: 1px solid rgba(255, 245, 204, 0.72);
+  box-shadow: var(--shadow-gold), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 36px rgba(246, 223, 152, 0.42), 0 14px 32px rgba(2, 6, 16, 0.62);
+}
+
+/* Secondary Navy + Gold Hairline */
+.btn--secondary {
+  background: linear-gradient(180deg, rgba(16, 36, 70, 0.82) 0%, rgba(9, 21, 43, 0.90) 100%);
+  color: var(--gold-200);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 8px 22px rgba(2, 6, 16, 0.42), inset 0 1px 0 rgba(246, 223, 152, 0.14);
+}
+
+.btn--secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-gold-strong);
+  color: #fff6da;
+  box-shadow: 0 0 24px rgba(231, 194, 104, 0.2), 0 10px 26px rgba(2, 6, 16, 0.55);
+}
+
+/* Teal Accent Button */
+.btn--teal {
+  background: linear-gradient(160deg, rgba(15, 166, 162, 0.26) 0%, rgba(9, 44, 62, 0.88) 100%);
+  color: var(--teal-200);
+  border: 1px solid var(--border-teal);
+  box-shadow: 0 8px 22px rgba(2, 6, 16, 0.4);
+}
+
+.btn--teal:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal-300);
+  box-shadow: var(--shadow-teal), 0 10px 24px rgba(2, 6, 16, 0.5);
+}
+
+/* Subtle Icon Button */
+.btn--icon {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(11, 26, 52, 0.78);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-200);
+  letter-spacing: 0;
+}
+
+.btn--icon:hover {
+  border-color: var(--teal-300);
+  color: var(--teal-200);
+  box-shadow: var(--shadow-teal);
+  transform: translateY(-1px);
+}
+
+.btn--danger {
+  background: var(--danger-subtle);
+  color: #ffd0ce;
+  border: 1px solid rgba(239, 111, 108, 0.45);
+}
+
+.btn--danger:hover {
+  border-color: var(--danger-400);
+  box-shadow: 0 0 20px rgba(239, 111, 108, 0.25);
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+}
+
+/* -------- Badges & Pills -------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-teal);
+  background: var(--teal-subtle);
+  color: var(--teal-200);
+}
+
+.pill--gold {
+  border-color: var(--border-gold);
+  background: var(--gold-subtle);
+  color: var(--gold-200);
+}
+
+/* -------- Custom Range Slider -------- */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--navy-600), var(--navy-700));
+  border: 1px solid rgba(25, 203, 197, 0.24);
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6d2 0%, #e7c268 55%, #a87b26 100%);
+  border: 2px solid #09152b;
+  box-shadow: 0 0 12px rgba(231, 194, 104, 0.55);
+  transition: transform var(--t-fast);
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6d2 0%, #e7c268 55%, #a87b26 100%);
+  border: 2px solid #09152b;
+  box-shadow: 0 0 12px rgba(231, 194, 104, 0.55);
+}
+
+/* -------- Luxury Toggle Switch -------- */
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 19, 38, 0.92);
+  border: 1px solid rgba(188, 200, 220, 0.25);
+  transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform var(--t-fast), background-color var(--t-fast);
+}
+
+.toggle input:checked + .toggle__track {
+  background: rgba(15, 166, 162, 0.36);
+  border-color: var(--teal-300);
+  box-shadow: 0 0 14px rgba(25, 203, 197, 0.28);
+}
+
+.toggle input:checked + .toggle__track .toggle__thumb {
+  transform: translateX(22px);
+  background: linear-gradient(145deg, #f9e39b, #d8aa45);
+}
+
+/* -------- Segmented Control -------- */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(231, 194, 104, 0.22);
+  gap: 2px;
+}
+
+.segmented__btn {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.segmented__btn:hover {
+  color: var(--text-primary);
+}
+
+.segmented__btn.is-selected {
+  background: linear-gradient(160deg, rgba(25, 203, 197, 0.28), rgba(231, 194, 104, 0.22));
+  color: var(--gold-200);
+  box-shadow: inset 0 0 0 1px rgba(246, 223, 152, 0.35);
+}
+
+/* -------- Stars -------- */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.star {
+  width: 17px;
+  height: 17px;
+  color: rgba(188, 200, 220, 0.24);
+  transition: color var(--t-fast), transform var(--t-fast);
+}
+
+.star.is-filled {
+  color: var(--gold-300);
+  filter: drop-shadow(0 0 6px rgba(231, 194, 104, 0.55));
+}
+
+.star--lg {
+  width: 30px;
+  height: 30px;
+}
+
+/* -------- Keycap Badge -------- */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-200);
+  background: linear-gradient(180deg, rgba(22, 46, 86, 0.9), rgba(9, 21, 43, 0.95));
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 2px 0 rgba(4, 9, 20, 0.9);
+}
+
+/* -------- Toast Notification -------- */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 60;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 20, 42, 0.94);
+  border: 1px solid var(--border-teal);
+  color: var(--teal-200);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  box-shadow: var(--shadow-md), var(--shadow-teal);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast), transform var(--t-base);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

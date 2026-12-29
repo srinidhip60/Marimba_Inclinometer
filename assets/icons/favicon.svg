@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F2142"/>
+      <stop offset="100%" stop-color="#060E1F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9E39B"/>
+      <stop offset="50%" stop-color="#E7C062"/>
+      <stop offset="100%" stop-color="#9E7423"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="32" x2="64" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E9F9B"/>
+      <stop offset="50%" stop-color="#5EF2E8"/>
+      <stop offset="100%" stop-color="#0E9F9B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" stroke="url(#gold)" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- Tilted marimba bars -->
+  <g transform="rotate(-11 32 34)">
+    <rect x="13" y="24" width="6.5" height="22" rx="2.5" fill="url(#gold)" opacity="0.95"/>
+    <rect x="22" y="26" width="6.5" height="19" rx="2.5" fill="url(#gold)" opacity="0.88"/>
+    <rect x="31" y="28" width="6.5" height="16" rx="2.5" fill="url(#gold)" opacity="0.8"/>
+    <rect x="40" y="30" width="6.5" height="13" rx="2.5" fill="url(#gold)" opacity="0.72"/>
+  </g>
+  <!-- Inclinometer arc -->
+  <path d="M16 48 A24 24 0 0 1 48 48" stroke="url(#teal)" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <!-- Mallet sphere -->
+  <circle cx="38" cy="18" r="5" fill="url(#gold)"/>
+  <circle cx="36.5" cy="16.5" r="1.6" fill="#FFF8DC" opacity="0.85"/>
+</svg>
