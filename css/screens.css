@@ -233,6 +233,18 @@
   border-color: rgba(25, 203, 197, 0.42);
 }
 
+.level-card.is-locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+  border-color: rgba(127, 146, 179, 0.22);
+}
+
+.level-card.is-locked:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(127, 146, 179, 0.28);
+}
+
 .level-card__top {
   display: flex;
   align-items: center;

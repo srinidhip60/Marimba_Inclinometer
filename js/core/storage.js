@@ -11,6 +11,7 @@
     return {
       settings: Object.assign({}, DEFAULT_SETTINGS),
       progress: {}, // { [levelId]: { bestScore, stars, completed, bestCombo } }
+      unlockedLevels: [1],
       lastLevelId: 1
     };
   }
@@ -25,9 +26,13 @@
         const raw = global.localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultData();
         const parsed = JSON.parse(raw);
+        const unlocked = Array.isArray(parsed.unlockedLevels) && parsed.unlockedLevels.length
+          ? Array.from(new Set([1, ...parsed.unlockedLevels.map(Number)]))
+          : [1];
         return {
           settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {}),
           progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
+          unlockedLevels: unlocked,
           lastLevelId: Number(parsed.lastLevelId) || 1
         };
       } catch (err) {
@@ -62,16 +67,34 @@
       };
     }
 
+    isLevelUnlocked(levelId) {
+      const id = Number(levelId);
+      if (id <= 1) return true;
+      return Array.isArray(this.data.unlockedLevels) && this.data.unlockedLevels.includes(id);
+    }
+
+    getUnlockedLevels() {
+      return Array.isArray(this.data.unlockedLevels) ? this.data.unlockedLevels.slice() : [1];
+    }
+
     saveLevelResult(levelId, score, stars, bestCombo) {
-      const prev = this.getLevelProgress(levelId);
+      const id = Number(levelId);
+      const prev = this.getLevelProgress(id);
       const next = {
         bestScore: Math.max(prev.bestScore, Math.round(score)),
         stars: Math.max(prev.stars, stars),
         completed: true,
         bestCombo: Math.max(prev.bestCombo || 0, bestCombo || 0)
       };
-      this.data.progress[levelId] = next;
-      this.data.lastLevelId = levelId;
+      this.data.progress[id] = next;
+      if (!Array.isArray(this.data.unlockedLevels)) this.data.unlockedLevels = [1];
+      if (!this.data.unlockedLevels.includes(id)) this.data.unlockedLevels.push(id);
+      // Unlock the next level sequentially (up to 5 playable campaign levels)
+      const nextId = id + 1;
+      if (nextId <= 5 && !this.data.unlockedLevels.includes(nextId)) {
+        this.data.unlockedLevels.push(nextId);
+      }
+      this.data.lastLevelId = id;
       this._save();
       return next;
     }
@@ -103,6 +126,7 @@
 
     resetProgress() {
       this.data.progress = {};
+      this.data.unlockedLevels = [1];
       this.data.lastLevelId = 1;
       this._save();
     }

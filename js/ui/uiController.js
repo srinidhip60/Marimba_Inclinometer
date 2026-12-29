@@ -33,14 +33,19 @@
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
   }
 
-  function buildLevelCardMarkup(level, progress) {
+  function buildLevelCardMarkup(level, progress, unlocked = true) {
     const mutedBadge = level.mutedBars.length ? `<span>${level.mutedBars.length} muted</span>` : '';
     const swayBadge = level.swayAmp > 0 ? '<span>Tide Sway</span>' : '';
+    const statusLabel = !unlocked
+      ? 'LOCKED'
+      : progress.bestScore > 0
+      ? progress.bestScore.toLocaleString()
+      : 'PLAY';
     return `
-      <button type="button" class="level-card ${progress.completed ? 'is-completed' : ''}" data-level-id="${level.id}">
+      <button type="button" class="level-card ${progress.completed ? 'is-completed' : ''} ${!unlocked ? 'is-locked' : ''}" data-level-id="${level.id}" ${!unlocked ? 'disabled aria-disabled="true"' : ''}>
         <div class="level-card__top">
           <span class="level-card__num">STAGE ${String(level.id).padStart(2, '0')}</span>
-          <span class="pill ${level.id >= 6 ? 'pill--gold' : ''}">${level.difficulty}</span>
+          <span class="pill ${level.id === 5 ? 'pill--gold' : ''}">${!unlocked ? 'Locked' : level.difficulty}</span>
         </div>
         <div class="level-card__title">${level.title}</div>
         <div class="level-card__meta">
@@ -53,7 +58,7 @@
         <p class="level-card__desc">${level.description}</p>
         <div class="level-card__bottom">
           <div class="stars" aria-label="${progress.stars} of 3 stars">${renderStarRow(progress.stars)}</div>
-          <span>${progress.bestScore > 0 ? progress.bestScore.toLocaleString() : 'NEW'}</span>
+          <span>${statusLabel}</span>
         </div>
       </button>
     `;
@@ -514,16 +519,21 @@
     }
 
     renderLevelSelect() {
-      const summary = MI.storage.getSummary(MI.LEVELS.length);
+      const campaignLevels = MI.LEVELS.slice(0, 5);
+      const summary = MI.storage.getSummary(campaignLevels.length);
       if (this.levelsSummaryPill) {
         this.levelsSummaryPill.textContent = `${summary.totalStars} / ${summary.maxStars} Stars`;
       }
 
-      this.levelGrid.innerHTML = MI.LEVELS
-        .map((level) => buildLevelCardMarkup(level, MI.storage.getLevelProgress(level.id)))
+      this.levelGrid.innerHTML = campaignLevels
+        .map((level) => buildLevelCardMarkup(
+          level,
+          MI.storage.getLevelProgress(level.id),
+          MI.storage.isLevelUnlocked(level.id)
+        ))
         .join('');
 
-      this.levelGrid.querySelectorAll('.level-card').forEach((card) => {
+      this.levelGrid.querySelectorAll('.level-card:not(.is-locked)').forEach((card) => {
         card.addEventListener('click', () => {
           MI.audio.playUiClick(true);
           this.engine.startLevel(Number(card.dataset.levelId), 'level_select_card');
