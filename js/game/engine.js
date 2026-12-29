@@ -35,6 +35,7 @@
       railsById: {},
       nodes: [],
       nodeReport: { hasConflicts: false, conflicts: [], collisions: [] },
+      dragNode: null, // { node, originRailId, originT, originX, originY, hoverRailId, hoverT, valid, reason }
       activeRailIndex: 0,
       stability: { balancePct: 100, stable: true, overloaded: false, caution: false, overloadedRails: [], rails: [] },
       ball: MI.entities.createBall(0),
@@ -111,6 +112,9 @@
       this._loop = this._loop.bind(this);
       this._onResize = this._onResize.bind(this);
       this._onVisibilityChange = this._onVisibilityChange.bind(this);
+      this._onCanvasPointerDown = this._onCanvasPointerDown.bind(this);
+      this._onCanvasPointerMove = this._onCanvasPointerMove.bind(this);
+      this._onCanvasPointerUp = this._onCanvasPointerUp.bind(this);
     }
 
     init() {
@@ -180,6 +184,12 @@
       if (global.document) {
         global.document.addEventListener('visibilitychange', this._onVisibilityChange);
       }
+      if (this.canvas && typeof this.canvas.addEventListener === 'function') {
+        this.canvas.addEventListener('pointerdown', this._onCanvasPointerDown);
+        global.addEventListener('pointermove', this._onCanvasPointerMove);
+        global.addEventListener('pointerup', this._onCanvasPointerUp);
+        global.addEventListener('pointercancel', this._onCanvasPointerUp);
+      }
       this._onResize();
     }
 
@@ -219,10 +229,151 @@
       }
       this.input.detach();
       global.removeEventListener('resize', this._onResize);
+      if (this.canvas && typeof this.canvas.removeEventListener === 'function') {
+        this.canvas.removeEventListener('pointerdown', this._onCanvasPointerDown);
+        global.removeEventListener('pointermove', this._onCanvasPointerMove);
+        global.removeEventListener('pointerup', this._onCanvasPointerUp);
+        global.removeEventListener('pointercancel', this._onCanvasPointerUp);
+      }
       if (global.document) {
         global.document.removeEventListener('visibilitychange', this._onVisibilityChange);
       }
       this.initialized = false;
+    }
+
+    // ---------------- Interactive Node Drag & Drop ----------------
+    _clientToLogical(clientX, clientY) {
+      const rect = this.canvas.getBoundingClientRect();
+      const lw = C.LOGICAL_WIDTH || 1280;
+      const lh = C.LOGICAL_HEIGHT || 720;
+      return {
+        x: ((clientX - rect.left) / Math.max(1, rect.width)) * lw,
+        y: ((clientY - rect.top) / Math.max(1, rect.height)) * lh
+      };
+    }
+
+    _validateNodeMove(node, originRailId, targetRailId) {
+      const st = this.state;
+      const originRail = st.railsById[originRailId];
+      const targetRail = st.railsById[targetRailId];
+      if (!targetRail) return { valid: false, reason: 'UNKNOWN_RAIL', message: 'Invalid rail.' };
+
+      // Allow staying on the origin rail or moving to a directly connected rail
+      const isConnected =
+        targetRailId === originRailId ||
+        (originRail && (originRail.prevId === targetRailId || originRail.nextId === targetRailId));
+      if (!isConnected) {
+        return { valid: false, reason: 'NOT_CONNECTED', message: `Move to a connected rail of ${originRailId}.` };
+      }
+
+      // Check existing charge-conflict rule
+      if (MI.nodes) {
+        const chargeCheck = MI.nodes.validateRailAssignment(node, targetRailId, st.nodes, st.railsById);
+        if (!chargeCheck.valid) return chargeCheck;
+      }
+
+      // Check rail-capacity rule (max 2 nodes per rail or overloaded stability check)
+      if (targetRailId !== originRailId) {
+        const countOnTarget = st.nodes.filter((n) => n.id !== node.id && n.railId === targetRailId).length;
+        if (countOnTarget >= 2) {
+          return { valid: false, reason: 'RAIL_CAPACITY_FULL', message: `${targetRailId} is at capacity.` };
+        }
+        if (st.stability && Array.isArray(st.stability.rails)) {
+          const metric = st.stability.rails.find((m) => m.id === targetRailId);
+          if (metric && metric.overloaded) {
+            return { valid: false, reason: 'RAIL_OVERLOADED', message: `${targetRailId} is overloaded.` };
+          }
+        }
+      }
+
+      return { valid: true, reason: 'OK', railId: targetRailId };
+    }
+
+    _onCanvasPointerDown(e) {
+      if (!this.fsm.is(STATES.GAMEPLAY) || !MI.nodes || !this.state.nodes.length) return;
+      const pt = this._clientToLogical(e.clientX, e.clientY);
+      let picked = null;
+      let bestDist = 28;
+
+      for (let i = 0; i < this.state.nodes.length; i++) {
+        const n = this.state.nodes[i];
+        const d = Math.hypot(pt.x - n.x, pt.y - n.y);
+        if (d < bestDist) {
+          bestDist = d;
+          picked = n;
+        }
+      }
+
+      if (!picked) return;
+      e.stopPropagation();
+      this.input.pointerActive = false; // Prevent beam tilt drag while dragging a node
+      this.state.dragNode = {
+        node: picked,
+        originRailId: picked.railId,
+        originT: picked.t,
+        originX: picked.x,
+        originY: picked.y,
+        targetX: pt.x,
+        targetY: pt.y,
+        hoverRailId: picked.railId,
+        hoverT: picked.t,
+        valid: true,
+        message: ''
+      };
+    }
+
+    _onCanvasPointerMove(e) {
+      const drag = this.state.dragNode;
+      if (!drag || !this.fsm.is(STATES.GAMEPLAY)) return;
+      const pt = this._clientToLogical(e.clientX, e.clientY);
+      drag.targetX = pt.x;
+      drag.targetY = pt.y;
+
+      // Find nearest rail to highlight
+      let nearest = null;
+      let bestDist = Infinity;
+      let bestT = 0.5;
+      for (let i = 0; i < this.state.rails.length; i++) {
+        const proj = MI.rails.projectPointToRail(this.state.rails[i], pt.x, pt.y);
+        if (proj.distance < bestDist) {
+          bestDist = proj.distance;
+          nearest = this.state.rails[i];
+          bestT = proj.t;
+        }
+      }
+
+      if (nearest) {
+        drag.hoverRailId = nearest.id;
+        drag.hoverT = bestT;
+        const check = this._validateNodeMove(drag.node, drag.originRailId, nearest.id);
+        drag.valid = check.valid;
+        drag.message = check.message || '';
+      }
+    }
+
+    _onCanvasPointerUp() {
+      const drag = this.state.dragNode;
+      if (!drag) return;
+      const node = drag.node;
+      const check = this._validateNodeMove(node, drag.originRailId, drag.hoverRailId);
+
+      if (check.valid && MI.nodes) {
+        MI.nodes.assignNodeToRail(node, drag.hoverRailId, this.state.nodes, this.state.railsById, drag.hoverT);
+        MI.audio.playGem();
+        this.particles.spawnSparks(node.x, node.y, node.color, 12, 130);
+        this.particles.spawnPopup(node.x, node.y - 20, `${node.id} → ${drag.hoverRailId}`, node.color, 12);
+      } else {
+        // Reject invalid move and snap smoothly back to origin rail
+        MI.nodes.assignNodeToRail(node, drag.originRailId, this.state.nodes, this.state.railsById, drag.originT);
+        MI.audio.playMiss();
+        this.particles.spawnPopup(drag.originX, drag.originY - 22, check.message || 'INVALID MOVE', C.COLORS.danger, 12);
+      }
+
+      this.state.dragNode = null;
+      if (MI.nodes) {
+        this.state.nodeReport = MI.nodes.detectCollisionsAndConflicts(this.state.nodes, this.state.railsById);
+      }
+      this._pushHud(true);
     }
 
     getState() {
@@ -432,6 +583,11 @@
         );
       }
       if (MI.nodes) {
+        if (st.dragNode) {
+          const d = st.dragNode;
+          d.node.x += (d.targetX - d.node.x) * Math.min(1, dt * 18);
+          d.node.y += (d.targetY - d.node.y) * Math.min(1, dt * 18);
+        }
         st.nodeReport = MI.nodes.detectCollisionsAndConflicts(st.nodes, st.railsById);
       }
 

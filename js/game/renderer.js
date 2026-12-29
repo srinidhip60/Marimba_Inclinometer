@@ -123,6 +123,22 @@
           extraTiltDeg: isMenuBg ? 0 : state.tiltDeg * 0.12
         });
         if (MI.nodes && Array.isArray(state.nodes) && state.nodes.length > 0) {
+          // Highlight target rail during node drag
+          if (state.dragNode && state.dragNode.hoverRailId && state.railsById) {
+            const hr = state.railsById[state.dragNode.hoverRailId];
+            if (hr) {
+              ctx.save();
+              ctx.translate(hr.center.x, hr.center.y);
+              ctx.rotate(hr.angleRad);
+              ctx.strokeStyle = state.dragNode.valid ? COLORS.tealBright : COLORS.danger;
+              ctx.lineWidth = 4;
+              ctx.shadowColor = state.dragNode.valid ? COLORS.tealBright : COLORS.danger;
+              ctx.shadowBlur = 18;
+              MI.rails.drawRoundedCapsulePath(ctx, hr.length + 14, hr.thickness + 12);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
           MI.nodes.drawNodeNetwork(
             ctx,
             state.nodes,
