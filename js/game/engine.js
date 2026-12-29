@@ -362,13 +362,19 @@
       if (check.valid && MI.nodes) {
         MI.nodes.assignNodeToRail(node, drag.hoverRailId, this.state.nodes, this.state.railsById, drag.hoverT);
         if (drag.hoverRailId !== drag.originRailId) this.state.moves += 1;
-        MI.audio.playGem();
+        if (typeof MI.audio.playNodePlace === 'function') MI.audio.playNodePlace();
+        else MI.audio.playGem();
+        this.particles.spawnRipple(node.x, node.y, node.color, 64, 2.0);
         this.particles.spawnSparks(node.x, node.y, node.color, 12, 130);
         this.particles.spawnPopup(node.x, node.y - 20, `${node.id} → ${drag.hoverRailId}`, node.color, 12);
       } else {
         // Reject invalid move and snap smoothly back to origin rail
         MI.nodes.assignNodeToRail(node, drag.originRailId, this.state.nodes, this.state.railsById, drag.originT);
-        MI.audio.playMiss();
+        if (typeof MI.audio.playWarning === 'function') MI.audio.playWarning();
+        else MI.audio.playMiss();
+        this.state.shake = Math.max(this.state.shake, 0.35);
+        this.particles.spawnRipple(drag.originX, drag.originY, C.COLORS.danger, 58, 2.0);
+        this.particles.spawnSparks(drag.originX, drag.originY, C.COLORS.danger, 8, 120);
         this.particles.spawnPopup(drag.originX, drag.originY - 22, check.message || 'INVALID MOVE', C.COLORS.danger, 12);
       }
 
