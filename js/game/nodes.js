@@ -133,6 +133,25 @@
       return nodes;
     }
 
+    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
+    if (levelId === 4 && list.length >= 6) {
+      const specs = [
+        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
+        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
+        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
+        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
+        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
+      ];
+      for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
+        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
+        nodes.push(node);
+      }
+      return nodes;
+    }
+
     // Level 2: exactly 3 charged nodes (2 positive teal, 1 negative gold) across 4+ rails
     if (levelId === 2 && list.length >= 4) {
       const n1 = createNode({ id: 'L2-N1+', charge: CHARGE.POSITIVE, t: 0.30, phase: 0.2 });
@@ -149,6 +168,25 @@
       return nodes;
     }
 
+    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
+    if (levelId === 4 && list.length >= 6) {
+      const specs = [
+        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
+        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
+        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
+        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
+        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
+      ];
+      for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
+        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
+        nodes.push(node);
+      }
+      return nodes;
+    }
+
     // Level 3: 5 mixed-charge nodes across 5+ rails
     if (levelId === 3 && list.length >= 5) {
       const specs = [
@@ -157,6 +195,25 @@
         { id: 'L3-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.45, phase: 1.7 },
         { id: 'L3-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.62, phase: 2.5 },
         { id: 'L3-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.36, phase: 3.3 }
+      ];
+      for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
+        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
+        nodes.push(node);
+      }
+      return nodes;
+    }
+
+    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
+    if (levelId === 4 && list.length >= 6) {
+      const specs = [
+        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
+        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
+        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
+        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
+        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
       ];
       for (let i = 0; i < specs.length; i++) {
         const sp = specs[i];

@@ -203,15 +203,17 @@
         { x: 1102, y: 534 }
       ]
     },
-    // Level 4: 4 sweeping switchback rails — asymmetric concert staircase
+    // Level 4: 6 complex switchback rails — demanding load distribution
     4: {
-      style: { thickness: 16, cornerRadius: 8, noteTicks: 8 },
+      style: { thickness: 13, cornerRadius: 6.5, noteTicks: 8 },
       points: [
-        { x: 164, y: 132 },
-        { x: 1138, y: 218 },
-        { x: 148, y: 316 },
-        { x: 1122, y: 412 },
-        { x: 186, y: 526 }
+        { x: 146, y: 122 },
+        { x: 1142, y: 176 },
+        { x: 138, y: 248 },
+        { x: 1126, y: 326 },
+        { x: 152, y: 404 },
+        { x: 1114, y: 484 },
+        { x: 168, y: 556 }
       ]
     },
     // Level 5: 5 grand interconnected switchback rails — virtuoso zigzag
