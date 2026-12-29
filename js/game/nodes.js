@@ -149,6 +149,24 @@
       return nodes;
     }
 
+    // Level 3: 5 mixed-charge nodes across 5+ rails
+    if (levelId === 3 && list.length >= 5) {
+      const specs = [
+        { id: 'L3-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+        { id: 'L3-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.9 },
+        { id: 'L3-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.45, phase: 1.7 },
+        { id: 'L3-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.62, phase: 2.5 },
+        { id: 'L3-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.36, phase: 3.3 }
+      ];
+      for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
+        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
+        nodes.push(node);
+      }
+      return nodes;
+    }
+
     for (let i = 0; i < list.length; i++) {
       const rail = list[i];
       const posNode = createNode({

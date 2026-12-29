@@ -191,15 +191,16 @@
         { x: 1088, y: 558 }
       ]
     },
-    // Level 3: 4 interconnected switchback rails — tighter melodic cascade
+    // Level 3: 5 interconnected switchback rails — complex mixed-charge puzzle
     3: {
-      style: { thickness: 16, cornerRadius: 8, noteTicks: 7 },
+      style: { thickness: 14, cornerRadius: 7, noteTicks: 8 },
       points: [
-        { x: 136, y: 138 },
-        { x: 1144, y: 204 },
-        { x: 168, y: 296 },
-        { x: 1110, y: 392 },
-        { x: 192, y: 492 }
+        { x: 136, y: 126 },
+        { x: 1144, y: 186 },
+        { x: 158, y: 266 },
+        { x: 1122, y: 350 },
+        { x: 170, y: 440 },
+        { x: 1102, y: 534 }
       ]
     },
     // Level 4: 4 sweeping switchback rails — asymmetric concert staircase

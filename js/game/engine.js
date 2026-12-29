@@ -829,9 +829,12 @@
       const st = this.state;
       const nextStep = st.stepIndex + 1;
       if (nextStep >= st.level.sequence.length) {
-        // Prevent completion while the rail network is unstable or overloaded
-        if (st.stability && !st.stability.stable) {
-          const msg = st.stability.overloaded
+        // Prevent completion while the rail network is unstable, overloaded, or has node conflicts
+        const hasNodeConflict = Boolean(st.nodeReport && st.nodeReport.hasConflicts);
+        if (hasNodeConflict || (st.stability && !st.stability.stable)) {
+          const msg = hasNodeConflict
+            ? 'NODE CONFLICT! RESOLVE TO FINISH'
+            : st.stability.overloaded
             ? 'OVERLOAD! STABILIZE TO FINISH'
             : 'UNSTABLE! LEVEL TO FINISH';
           this.particles.spawnPopup(this.renderer.pivotX, this.renderer.pivotY - 70, msg, C.COLORS.danger, 16);
