@@ -129,8 +129,9 @@ select:focus-visible {
   transform: translateY(0) scale(1);
 }
 
-/* Screen Dimmer (behind panels like Level Select / Settings / How To Play) */
+/* Screen Dimmer (behind panels like Level Select / Settings / How To Play / Pause) */
 .screen--backdrop {
+  z-index: 25;
   background: rgba(4, 10, 22, 0.56);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);

@@ -7,12 +7,13 @@
   const MI = (global.MI = global.MI || {});
 
   function boot() {
-    const canvas = document.getElementById('game-canvas');
-    if (!canvas) return;
+    const menuCanvas = document.getElementById('game-canvas');
+    const gameplayCanvas = document.getElementById('gameplay-canvas');
+    if (!menuCanvas || !gameplayCanvas) return;
 
     let ui = null;
 
-    const engine = new MI.GameEngine(canvas, {
+    const engine = new MI.GameEngine(menuCanvas, gameplayCanvas, {
       onHudUpdate: (data) => ui && ui.onHudUpdate(data),
       onPause: () => ui && ui.onPause(),
       onResume: () => ui && ui.onResume(),

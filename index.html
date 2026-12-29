@@ -351,9 +351,10 @@
       </div>
     </section>
 
-    <!-- ==================== IN-GAME HUD ==================== -->
-    <div id="hud-layer" class="hud-layer" aria-label="Game heads-up display">
-      <div class="hud-top">
+    <!-- ==================== SINGLE-SCREEN GAMEPLAY SCENE (1280x720) ==================== -->
+    <section id="screen-game" class="game-screen" aria-label="Gameplay scene">
+      <!-- Top HUD Bar -->
+      <header class="game-topbar">
         <div class="hud-cluster">
           <div class="hud-card hud-card--level">
             <span id="hud-level-num" class="hud-card__label">STAGE 01</span>
@@ -361,8 +362,8 @@
           </div>
 
           <div class="hud-card">
-            <span class="hud-card__label">Target Note</span>
-            <span id="hud-target" class="hud-card__value">C</span>
+            <span class="hud-card__label">Target</span>
+            <span id="hud-target" class="hud-card__value hud-card__value--teal">C</span>
             <span id="hud-progress" class="hud-card__sub">Note 1/12</span>
           </div>
 
@@ -370,6 +371,12 @@
             <span class="hud-card__label">Score</span>
             <span id="hud-score" class="hud-card__value">0</span>
             <span id="hud-combo" class="hud-card__sub">0 · 1.0×</span>
+          </div>
+
+          <div class="hud-card hud-card--angle">
+            <span class="hud-card__label">Tilt</span>
+            <span id="hud-angle" class="hud-card__value hud-card__value--teal">0.0°</span>
+            <span class="hud-card__sub">Live</span>
           </div>
 
           <div class="hud-card">
@@ -380,18 +387,39 @@
           </div>
         </div>
 
-        <div class="hud-actions">
-          <button id="btn-hud-mute" type="button" class="btn btn--icon" aria-label="Mute audio"></button>
-          <button id="btn-hud-restart" type="button" class="btn btn--icon" aria-label="Restart stage" title="Restart (R)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <nav class="hud-actions" aria-label="Game controls">
+          <button id="btn-hud-mute" type="button" class="hud-btn hud-btn--icon" aria-label="Mute audio" title="Mute audio"></button>
+          <button id="btn-hud-pause" type="button" class="hud-btn" aria-label="Pause game" title="Pause (P)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <span class="hud-btn__label">Pause</span>
           </button>
-          <button id="btn-hud-pause" type="button" class="btn btn--icon" aria-label="Pause game" title="Pause (P)">
-            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <button id="btn-hud-restart" type="button" class="hud-btn" aria-label="Restart stage" title="Restart (R)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="hud-btn__label">Restart</span>
           </button>
+          <button id="btn-hud-menu" type="button" class="hud-btn hud-btn--menu" aria-label="Return to main menu" title="Main Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5 10.5V20h5v-5h4v5h5v-9.5"/></svg>
+            <span class="hud-btn__label">Menu</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Responsive 16:9 Container Hosting Logical 1280x720 Canvas -->
+      <div class="game-stage-wrap">
+        <div class="game-stage-frame" id="game-stage-frame">
+          <canvas
+            id="gameplay-canvas"
+            class="gameplay-canvas"
+            width="1280"
+            height="720"
+            aria-label="Marimba Inclinometer 1280 by 720 gameplay canvas"
+          ></canvas>
+          <span class="stage-res-badge" aria-hidden="true">1280 × 720</span>
         </div>
       </div>
 
-      <div class="hud-bottom">
+      <!-- Bottom Control Strip -->
+      <footer class="game-bottombar">
         <div class="touch-controls">
           <button id="btn-tilt-left" type="button" class="tilt-btn" aria-label="Tilt left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -401,11 +429,11 @@
           </button>
         </div>
 
-        <div class="hud-hint">← / → or Drag to Tilt · Space / Tap to Strike</div>
+        <div class="hud-hint">← / → or Drag inside stage to Tilt · Space / Tap to Strike · P Pause · R Restart</div>
 
         <button id="btn-strike" type="button" class="strike-btn" aria-label="Strike or Hop">Strike</button>
-      </div>
-    </div>
+      </footer>
+    </section>
 
     <!-- ==================== PAUSE OVERLAY ==================== -->
     <section id="screen-pause" class="screen screen--backdrop" aria-label="Paused">

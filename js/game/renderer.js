@@ -11,22 +11,40 @@
   const COLORS = C.COLORS;
 
   class GameRenderer {
-    constructor(canvas) {
+    constructor(canvas, options = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.width = 1280;
-      this.height = 720;
+      this.logicalWidth = options.logicalWidth || null;
+      this.logicalHeight = options.logicalHeight || null;
+      this.isLogical = Boolean(this.logicalWidth && this.logicalHeight);
+      this.width = this.logicalWidth || 1280;
+      this.height = this.logicalHeight || 720;
       this.dpr = 1;
       this.scale = 1;
-      this.pivotX = 640;
-      this.pivotY = 390;
+      this.pivotX = this.width / 2;
+      this.pivotY = this.isLogical ? 392 : 390;
     }
 
     resize() {
+      this.dpr = Math.min(2, global.devicePixelRatio || 1);
+
+      if (this.isLogical) {
+        // Fixed 1280x720 logical coordinate space with crisp DPR backing buffer
+        this.width = this.logicalWidth;
+        this.height = this.logicalHeight;
+        this.canvas.width = Math.round(this.width * this.dpr);
+        this.canvas.height = Math.round(this.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+        this.scale = 0.98;
+        this.pivotX = this.width / 2;
+        this.pivotY = 392;
+        return;
+      }
+
       const rect = this.canvas.getBoundingClientRect();
       this.width = Math.max(320, rect.width || global.innerWidth);
       this.height = Math.max(320, rect.height || global.innerHeight);
-      this.dpr = Math.min(2, global.devicePixelRatio || 1);
       this.canvas.width = Math.round(this.width * this.dpr);
       this.canvas.height = Math.round(this.height * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -157,12 +175,23 @@
     _drawPhraseRibbon(ctx, w, state) {
       const seq = state.level.sequence;
       const count = seq.length;
-      const maxSpan = Math.min(w * 0.56, Math.max(180, count * 22));
+      const maxSpan = this.isLogical
+        ? Math.min(680, Math.max(220, count * 28))
+        : Math.min(w * 0.56, Math.max(180, count * 22));
       const startX = w / 2 - maxSpan / 2;
       const step = count > 1 ? maxSpan / (count - 1) : 0;
-      const y = Math.max(82, Math.min(112, this.height * 0.14));
+      const y = this.isLogical ? 52 : Math.max(82, Math.min(112, this.height * 0.14));
 
       ctx.save();
+      if (this.isLogical) {
+        // Subtle recessed phrase track pill centered at top of 1280x720 stage
+        ctx.fillStyle = 'rgba(6, 14, 31, 0.56)';
+        ctx.strokeStyle = 'rgba(231, 194, 104, 0.24)';
+        ctx.lineWidth = 1.2;
+        this._roundRect(ctx, startX - 28, y - 20, maxSpan + 56, 40, 20);
+        ctx.fill();
+        ctx.stroke();
+      }
       // Connecting brass hairline
       ctx.strokeStyle = 'rgba(231, 194, 104, 0.25)';
       ctx.lineWidth = 1.5;

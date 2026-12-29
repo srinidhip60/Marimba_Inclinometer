@@ -8,6 +8,8 @@
 
   MI.CONSTANTS = {
     STORAGE_KEY: 'marimba_inclinometer_v1',
+    LOGICAL_WIDTH: 1280,
+    LOGICAL_HEIGHT: 720,
     DEFAULT_MAX_TILT_DEG: 28,
     MAX_DT: 0.05,
 

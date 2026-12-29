@@ -33,10 +33,11 @@
       [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
         setTimeout(() => MI.audio.playBar(f, 0.42, { perfect: idx === 3 }), idx * 75);
       });
-      if (this.engine && this.engine.particles && this.engine.renderer) {
+      const r = this.engine && (this.engine.menuRenderer || this.engine.renderer);
+      if (this.engine && this.engine.particles && r) {
         this.engine.particles.spawnRipple(
-          this.engine.renderer.pivotX,
-          this.engine.renderer.pivotY,
+          r.pivotX,
+          r.pivotY,
           MI.CONSTANTS.COLORS.tealBright,
           190,
           2.2

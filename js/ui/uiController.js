@@ -40,7 +40,7 @@
         defeat: document.getElementById('screen-defeat')
       };
 
-      this.hudLayer = document.getElementById('hud-layer');
+      this.gameScreen = document.getElementById('screen-game');
       this.toast = document.getElementById('toast');
 
       // Menu summary
@@ -59,6 +59,7 @@
       this.hudScore = document.getElementById('hud-score');
       this.hudCombo = document.getElementById('hud-combo');
       this.hudTarget = document.getElementById('hud-target');
+      this.hudAngle = document.getElementById('hud-angle');
       this.hudProgress = document.getElementById('hud-progress');
       this.hudResonanceFill = document.getElementById('hud-resonance-fill');
       this.hudResonanceText = document.getElementById('hud-resonance-text');
@@ -170,6 +171,11 @@
       document.getElementById('btn-hud-restart').addEventListener('click', () => {
         MI.audio.playUiClick(false);
         this.launchLevel(this.engine.state.level.id);
+      });
+
+      document.getElementById('btn-hud-menu').addEventListener('click', () => {
+        MI.audio.playUiClick(false);
+        this.goHome();
       });
 
       // Pause overlay buttons
@@ -371,10 +377,21 @@
 
     showScreen(name) {
       this.currentScreen = name;
+      // Keep the 1280x720 gameplay scene mounted beneath pause / result / pause-settings overlays
+      const keepGameVisible =
+        name === 'playing' ||
+        name === 'pause' ||
+        name === 'victory' ||
+        name === 'defeat' ||
+        (name === 'settings' && this.lastModalReturn === 'pause');
+
       Object.entries(this.screens).forEach(([key, el]) => {
         if (el) el.classList.toggle('is-active', key === name);
       });
-      this.hudLayer.classList.toggle('is-active', name === 'playing');
+
+      if (this.gameScreen) {
+        this.gameScreen.classList.toggle('is-active', keepGameVisible);
+      }
       this.menuScene.setActive(name === 'menu');
 
       if (name === 'menu') {
@@ -453,6 +470,10 @@
       this.hudScore.textContent = data.score.toLocaleString();
       this.hudCombo.textContent = data.combo > 0 ? `${data.combo} · ${data.mult.toFixed(1)}×` : '0 · 1.0×';
       this.hudTarget.textContent = data.targetNote;
+      if (this.hudAngle && typeof data.tiltDeg === 'number') {
+        const sign = data.tiltDeg > 0.04 ? '+' : '';
+        this.hudAngle.textContent = `${sign}${data.tiltDeg.toFixed(1)}°`;
+      }
       this.hudProgress.textContent = `Note ${data.progressText}`;
 
       const pct = Math.max(0, Math.min(100, Math.round(data.resonance)));

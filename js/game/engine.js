@@ -8,11 +8,16 @@
   const C = MI.CONSTANTS;
 
   class GameEngine {
-    constructor(canvas, callbacks = {}) {
-      this.canvas = canvas;
-      this.renderer = new MI.GameRenderer(canvas);
+    constructor(menuCanvas, gameplayCanvas, callbacks = {}) {
+      this.menuCanvas = menuCanvas;
+      this.canvas = gameplayCanvas || menuCanvas;
+      this.menuRenderer = menuCanvas ? new MI.GameRenderer(menuCanvas) : null;
+      this.renderer = new MI.GameRenderer(this.canvas, {
+        logicalWidth: C.LOGICAL_WIDTH,
+        logicalHeight: C.LOGICAL_HEIGHT
+      });
       this.particles = new MI.ParticleSystem();
-      this.input = new MI.InputManager(canvas);
+      this.input = new MI.InputManager(this.canvas);
       this.callbacks = callbacks;
 
       this.settings = MI.storage.getSettings();
@@ -86,9 +91,12 @@
     }
 
     _bindResize() {
-      this._onResize = () => this.renderer.resize();
+      this._onResize = () => {
+        this.renderer.resize();
+        if (this.menuRenderer) this.menuRenderer.resize();
+      };
       global.addEventListener('resize', this._onResize);
-      this.renderer.resize();
+      this._onResize();
     }
 
     startLoop() {
@@ -188,15 +196,21 @@
 
       if (this.state.mode === 'menu') {
         this._updateMenuDemo(dt);
+        if (this.menuRenderer) {
+          this.menuRenderer.render(this.state, this.particles, this.settings);
+        } else {
+          this.renderer.render(this.state, this.particles, this.settings);
+        }
       } else if (this.state.mode === 'playing') {
         this._updatePlaying(dt);
+        this.renderer.render(this.state, this.particles, this.settings);
       } else {
         // Keep ambient sparkles & particles breathing softly during pause/results
         this.particles.update(dt * 0.5, this.settings.reducedMotion);
         this.state.elapsed += dt;
+        this.renderer.render(this.state, this.particles, this.settings);
       }
 
-      this.renderer.render(this.state, this.particles, this.settings);
       this.rafId = global.requestAnimationFrame(this._loop);
     }
 
@@ -223,7 +237,8 @@
       if (hoverBar && Math.abs(ball.y) < 6 && st.elapsed - hoverBar.lastHitTime > 0.6) {
         hoverBar.lastHitTime = st.elapsed;
         this._pulseBarVisual(hoverBar, 0.72);
-        const pos = this.renderer.beamToScreen(hoverBar.x, 0, st.tiltRad);
+        const activeRenderer = this.menuRenderer || this.renderer;
+        const pos = activeRenderer.beamToScreen(hoverBar.x, 0, st.tiltRad);
         this.particles.spawnRipple(pos.x, pos.y, C.COLORS.tealBright, 78, 1.6);
       }
 
@@ -530,6 +545,7 @@
         combo: st.combo,
         mult: this._comboMultiplier(),
         resonance: st.resonance,
+        tiltDeg: st.tiltDeg,
         targetNote: targetBar ? targetBar.label : '--',
         progressText: `${Math.min(st.stepIndex + 1, st.level.sequence.length)}/${st.level.sequence.length}`
       });
