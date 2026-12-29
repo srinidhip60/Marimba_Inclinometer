@@ -1,39 +1,56 @@
 /* ============================================================================
-   MARIMBA INCLINOMETER — Application Bootstrap
+   MARIMBA INCLINOMETER — Application Initialization & Entry Point
    ============================================================================ */
 (function (global) {
   'use strict';
 
   const MI = (global.MI = global.MI || {});
 
-  function boot() {
+  function createEngine(menuCanvas, gameplayCanvas, getUi) {
+    return new MI.GameEngine(menuCanvas, gameplayCanvas, {
+      onHudUpdate: (snapshot) => {
+        const ui = getUi();
+        if (ui) ui.onHudUpdate(snapshot);
+      },
+      onStateChange: (next, prev, payload) => {
+        const ui = getUi();
+        if (ui) ui.handleStateChange(next, prev, payload);
+      },
+      onEscapeKey: () => {
+        const ui = getUi();
+        if (ui) ui.handleEscapeKey();
+      }
+    });
+  }
+
+  function initApp() {
     const menuCanvas = document.getElementById('game-canvas');
     const gameplayCanvas = document.getElementById('gameplay-canvas');
-    if (!menuCanvas || !gameplayCanvas) return;
+    if (!menuCanvas || !gameplayCanvas) return null;
 
     let ui = null;
-
-    const engine = new MI.GameEngine(menuCanvas, gameplayCanvas, {
-      onHudUpdate: (data) => ui && ui.onHudUpdate(data),
-      onPause: () => ui && ui.onPause(),
-      onResume: () => ui && ui.onResume(),
-      onVictory: (res) => ui && ui.onVictory(res),
-      onDefeat: (res) => ui && ui.onDefeat(res)
-    });
-
+    const engine = createEngine(menuCanvas, gameplayCanvas, () => ui);
     const menuScene = new MI.MenuScene(engine);
+
+    engine.init();
     ui = new MI.UIController(engine, menuScene);
 
-    engine.startLoop();
-    ui.showScreen('menu');
+    // Expose clean public interface for diagnostics or future phases
+    MI.app = {
+      STATES: MI.STATES,
+      engine,
+      ui,
+      menuScene,
+      getState: () => engine.getState(),
+      destroy: () => engine.destroy()
+    };
 
-    // Expose controller for clean debugging
-    MI.app = { engine, ui, menuScene };
+    return MI.app;
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', initApp);
   } else {
-    boot();
+    initApp();
   }
 })(window);

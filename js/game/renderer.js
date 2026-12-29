@@ -85,8 +85,9 @@
         ctx.translate(sx, sy);
       }
 
-      // Draw phrase ribbon across upper center
-      if (state.level && state.mode !== 'menu') {
+      // Draw phrase ribbon across upper center during active/result gameplay states
+      const isMenuView = state.mode === 'MENU' || state.mode === 'LEVEL_SELECT' || state.mode === 'menu';
+      if (state.level && !isMenuView) {
         this._drawPhraseRibbon(ctx, w, state);
       }
 
@@ -121,7 +122,8 @@
       particles.drawEffects(ctx);
 
       // Subtle edge vignette glow when resonance is low
-      if (state.resonance < 32 && state.mode === 'playing') {
+      const isActivePlay = state.mode === 'GAMEPLAY' || state.mode === 'playing';
+      if (state.resonance < 32 && isActivePlay) {
         const pulse = 0.22 + 0.14 * Math.sin(state.elapsed * 6);
         const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.65);
         vig.addColorStop(0, 'rgba(239, 111, 108, 0)');

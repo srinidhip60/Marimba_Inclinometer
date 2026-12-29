@@ -1,32 +1,96 @@
 /* ============================================================================
-   MARIMBA INCLINOMETER — UI Controller & Screen Navigation
-   Manages Main Menu, Level Select, How To Play, Settings, HUD, Pause & Results.
+   MARIMBA INCLINOMETER — UI Controller (State-Driven, Reusable Helpers)
+   Subscribes to MI.STATES: MENU, LEVEL_SELECT, GAMEPLAY, PAUSED, VICTORY, GAME_OVER
+   HOW TO PLAY and SETTINGS act as non-destructive modal overlays.
    ============================================================================ */
 (function (global) {
   'use strict';
 
   const MI = (global.MI = global.MI || {});
+  const STATES = MI.STATES;
 
-  const STAR_SVG = (filled, large = false) => `
-    <svg class="star ${filled ? 'is-filled' : ''} ${large ? 'star--lg' : ''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 2.4l2.92 5.91 6.53.95-4.73 4.6 1.12 6.5L12 17.29l-5.84 3.07 1.12-6.5-4.73-4.6 6.53-.95L12 2.4z"/>
-    </svg>
-  `;
+  // ---------------- Reusable View Helpers ----------------
+  function renderStarSvg(filled, large = false) {
+    return `
+      <svg class="star ${filled ? 'is-filled' : ''} ${large ? 'star--lg' : ''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.4l2.92 5.91 6.53.95-4.73 4.6 1.12 6.5L12 17.29l-5.84 3.07 1.12-6.5-4.73-4.6 6.53-.95L12 2.4z"/>
+      </svg>
+    `;
+  }
 
+  function renderStarRow(count, large = false) {
+    return [1, 2, 3].map((n) => renderStarSvg(count >= n, large)).join('');
+  }
+
+  function formatAngleDeg(deg) {
+    const sign = deg > 0.04 ? '+' : '';
+    return `${sign}${deg.toFixed(1)}°`;
+  }
+
+  function getMuteIconSvg(enabled) {
+    return enabled
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  }
+
+  function buildLevelCardMarkup(level, progress) {
+    const mutedBadge = level.mutedBars.length ? `<span>${level.mutedBars.length} muted</span>` : '';
+    const swayBadge = level.swayAmp > 0 ? '<span>Tide Sway</span>' : '';
+    return `
+      <button type="button" class="level-card ${progress.completed ? 'is-completed' : ''}" data-level-id="${level.id}">
+        <div class="level-card__top">
+          <span class="level-card__num">STAGE ${String(level.id).padStart(2, '0')}</span>
+          <span class="pill ${level.id >= 6 ? 'pill--gold' : ''}">${level.difficulty}</span>
+        </div>
+        <div class="level-card__title">${level.title}</div>
+        <div class="level-card__meta">
+          <span>${level.subtitle}</span>
+          <span>${level.sequence.length} notes</span>
+          <span>±${level.maxTiltDeg}°</span>
+          ${mutedBadge}
+          ${swayBadge}
+        </div>
+        <p class="level-card__desc">${level.description}</p>
+        <div class="level-card__bottom">
+          <div class="stars" aria-label="${progress.stars} of 3 stars">${renderStarRow(progress.stars)}</div>
+          <span>${progress.bestScore > 0 ? progress.bestScore.toLocaleString() : 'NEW'}</span>
+        </div>
+      </button>
+    `;
+  }
+
+  function bindHoldControl(button, onPress, onRelease) {
+    if (!button) return;
+    const press = (e) => {
+      e.preventDefault();
+      button.classList.add('is-pressed');
+      onPress();
+    };
+    const release = () => {
+      button.classList.remove('is-pressed');
+      onRelease();
+    };
+    button.addEventListener('pointerdown', press);
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointerleave', release);
+    button.addEventListener('pointercancel', release);
+  }
+
+  // ---------------- UI Controller ----------------
   class UIController {
     constructor(engine, menuScene) {
       this.engine = engine;
       this.menuScene = menuScene;
-      this.currentScreen = 'menu';
-      this.lastModalReturn = 'menu';
-      this.toastTimer = null;
+      this.activeOverlay = null; // null | 'howto' | 'settings'
       this.activeResultLevelId = 1;
+      this.toastTimer = null;
 
       this._cacheElements();
       this._bindEvents();
       this._syncSettingsUI();
       this.refreshMenuStats();
       this.renderLevelSelect();
+      this.syncToState(engine.getState());
     }
 
     _cacheElements() {
@@ -49,7 +113,7 @@
       this.btnPlay = document.getElementById('btn-play');
       this.btnPlayLabel = document.getElementById('btn-play-label');
 
-      // Level select grid
+      // Level select
       this.levelGrid = document.getElementById('level-grid');
       this.levelsSummaryPill = document.getElementById('levels-summary-pill');
 
@@ -64,7 +128,7 @@
       this.hudResonanceFill = document.getElementById('hud-resonance-fill');
       this.hudResonanceText = document.getElementById('hud-resonance-text');
 
-      // Audio quick mute icon
+      // Audio quick mute buttons
       this.btnQuickMute = document.getElementById('btn-quick-mute');
       this.btnHudMute = document.getElementById('btn-hud-mute');
 
@@ -80,7 +144,7 @@
       this.settingReducedMotion = document.getElementById('setting-reduced-motion');
       this.controlModeBtns = document.querySelectorAll('[data-control-mode]');
 
-      // Victory & defeat
+      // Victory & game over
       this.victoryTitle = document.getElementById('victory-title');
       this.victorySubtitle = document.getElementById('victory-subtitle');
       this.victoryStars = document.getElementById('victory-stars');
@@ -95,65 +159,58 @@
     }
 
     _bindEvents() {
-      // Main Menu primary buttons
+      this._bindMenuEvents();
+      this._bindGameplayHudEvents();
+      this._bindOverlayEvents();
+      this._bindSettingsEvents();
+      this._bindTouchControls();
+    }
+
+    _bindMenuEvents() {
       this.btnPlay.addEventListener('click', () => {
         MI.audio.playUiClick(true);
         const summary = MI.storage.getSummary(MI.LEVELS.length);
-        this.launchLevel(summary.nextLevelId);
+        this.engine.startLevel(summary.nextLevelId, 'menu_play');
       });
 
       document.getElementById('btn-level-select').addEventListener('click', () => {
         MI.audio.playUiClick(true);
-        this.renderLevelSelect();
-        this.showScreen('levels');
+        this.engine.goToLevelSelect('menu_level_select');
       });
 
       document.getElementById('btn-how-to-play').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.showScreen('howto');
+        this.openOverlay('howto');
       });
 
       document.getElementById('btn-settings').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.lastModalReturn = 'menu';
-        this.showScreen('settings');
+        this.openOverlay('settings');
       });
 
-      // Emblem chime Easter egg
       const emblem = document.getElementById('menu-emblem');
       if (emblem) {
         emblem.addEventListener('click', () => this.menuScene.triggerEmblemChime());
       }
 
-      // Hover sound cues on main menu navigation buttons
       document.querySelectorAll('.menu-nav .btn').forEach((btn) => {
         btn.addEventListener('pointerenter', () => this.menuScene.playHoverNote());
       });
 
-      // Back / close buttons
-      document.querySelectorAll('[data-close-to-menu]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          MI.audio.playUiClick(false);
-          if (this.currentScreen === 'settings' && this.lastModalReturn === 'pause') {
-            this.showScreen('pause');
-          } else {
-            this.showScreen('menu');
-          }
-        });
-      });
-
       document.getElementById('btn-howto-play-now').addEventListener('click', () => {
         MI.audio.playUiClick(true);
+        this.closeOverlay();
         const summary = MI.storage.getSummary(MI.LEVELS.length);
-        this.launchLevel(summary.nextLevelId);
+        this.engine.startLevel(summary.nextLevelId, 'howto_play');
       });
+    }
 
-      // Quick mute toggles (menu & HUD)
+    _bindGameplayHudEvents() {
+      // Quick mute buttons (menu & HUD)
       [this.btnQuickMute, this.btnHudMute].forEach((btn) => {
         if (!btn) return;
         btn.addEventListener('click', () => {
-          const settings = MI.storage.getSettings();
-          const next = !settings.sfxEnabled;
+          const next = !MI.storage.getSettings().sfxEnabled;
           const updated = MI.storage.updateSetting('sfxEnabled', next);
           this.engine.applySettings(updated);
           this._syncSettingsUI();
@@ -162,86 +219,104 @@
         });
       });
 
-      // HUD buttons
       document.getElementById('btn-hud-pause').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.engine.pause();
+        this.engine.pauseGame('hud_pause');
       });
 
       document.getElementById('btn-hud-restart').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.launchLevel(this.engine.state.level.id);
+        this.engine.restartLevel();
       });
 
       document.getElementById('btn-hud-menu').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.goHome();
+        this.closeOverlay();
+        this.engine.goToMenu('hud_menu');
+      });
+    }
+
+    _bindOverlayEvents() {
+      // Back / close buttons work for both LEVEL_SELECT state and modal overlays
+      document.querySelectorAll('[data-close-to-menu]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          MI.audio.playUiClick(false);
+          if (this.activeOverlay) {
+            this.closeOverlay();
+          } else if (this.engine.getState() === STATES.LEVEL_SELECT) {
+            this.engine.goToMenu('close_level_select');
+          } else {
+            this.engine.goToMenu('close_button');
+          }
+        });
       });
 
-      // Pause overlay buttons
+      // PAUSED overlay controls
       document.getElementById('btn-resume').addEventListener('click', () => {
         MI.audio.playUiClick(true);
-        this.engine.resume();
+        this.engine.resumeGame('pause_resume');
       });
 
       document.getElementById('btn-pause-restart').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.launchLevel(this.engine.state.level.id);
+        this.engine.restartLevel();
       });
 
       document.getElementById('btn-pause-settings').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.lastModalReturn = 'pause';
-        this.showScreen('settings');
+        this.openOverlay('settings');
       });
 
       document.getElementById('btn-pause-levels').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.engine.returnToMenu();
-        this.renderLevelSelect();
-        this.showScreen('levels');
+        this.closeOverlay();
+        this.engine.goToLevelSelect('pause_levels');
       });
 
       document.getElementById('btn-pause-menu').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.goHome();
+        this.closeOverlay();
+        this.engine.goToMenu('pause_menu');
       });
 
-      // Victory buttons
+      // VICTORY overlay controls
       this.btnNextLevel.addEventListener('click', () => {
         MI.audio.playUiClick(true);
         const nextId = this.activeResultLevelId < MI.LEVELS.length ? this.activeResultLevelId + 1 : 1;
-        this.launchLevel(nextId);
+        this.engine.startLevel(nextId, 'next_stage');
       });
 
       document.getElementById('btn-victory-replay').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.launchLevel(this.activeResultLevelId);
+        this.engine.startLevel(this.activeResultLevelId, 'replay');
       });
 
       document.getElementById('btn-victory-menu').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.goHome();
+        this.engine.goToMenu('victory_menu');
       });
 
-      // Defeat buttons
+      // GAME_OVER overlay controls
       document.getElementById('btn-defeat-retry').addEventListener('click', () => {
         MI.audio.playUiClick(true);
-        this.launchLevel(this.activeResultLevelId);
+        this.engine.startLevel(this.activeResultLevelId, 'retry');
       });
 
       document.getElementById('btn-defeat-levels').addEventListener('click', () => {
         MI.audio.playUiClick(false);
-        this.engine.returnToMenu();
-        this.renderLevelSelect();
-        this.showScreen('levels');
+        this.engine.goToLevelSelect('gameover_levels');
       });
+    }
 
-      // Settings listeners
-      this.settingVolume.addEventListener('input', () => {
-        const val = Number(this.settingVolume.value) / 100;
-        const updated = MI.storage.updateSetting('masterVolume', val);
+    _bindSettingsEvents() {
+      const updateAndApply = (key, value) => {
+        const updated = MI.storage.updateSetting(key, value);
         this.engine.applySettings(updated);
+        return updated;
+      };
+
+      this.settingVolume.addEventListener('input', () => {
+        updateAndApply('masterVolume', Number(this.settingVolume.value) / 100);
         this.settingVolumeVal.textContent = `${this.settingVolume.value}%`;
       });
 
@@ -250,45 +325,38 @@
       });
 
       this.settingSfx.addEventListener('change', () => {
-        const updated = MI.storage.updateSetting('sfxEnabled', this.settingSfx.checked);
-        this.engine.applySettings(updated);
+        const updated = updateAndApply('sfxEnabled', this.settingSfx.checked);
         this._updateMuteIcons(updated.sfxEnabled);
         if (updated.sfxEnabled) MI.audio.playUiClick(true);
       });
 
       this.settingSens.addEventListener('input', () => {
         const val = Number(this.settingSens.value) / 100;
-        const updated = MI.storage.updateSetting('tiltSensitivity', val);
-        this.engine.applySettings(updated);
+        updateAndApply('tiltSensitivity', val);
         this.settingSensVal.textContent = `${val.toFixed(2)}×`;
       });
 
       this.settingInvert.addEventListener('change', () => {
-        const updated = MI.storage.updateSetting('invertTilt', this.settingInvert.checked);
-        this.engine.applySettings(updated);
+        updateAndApply('invertTilt', this.settingInvert.checked);
       });
 
       this.settingNoteNames.addEventListener('change', () => {
-        const updated = MI.storage.updateSetting('showNoteNames', this.settingNoteNames.checked);
-        this.engine.applySettings(updated);
+        updateAndApply('showNoteNames', this.settingNoteNames.checked);
       });
 
       this.settingTrajectory.addEventListener('change', () => {
-        const updated = MI.storage.updateSetting('showTrajectory', this.settingTrajectory.checked);
-        this.engine.applySettings(updated);
+        updateAndApply('showTrajectory', this.settingTrajectory.checked);
       });
 
       this.settingReducedMotion.addEventListener('change', () => {
-        const updated = MI.storage.updateSetting('reducedMotion', this.settingReducedMotion.checked);
-        this.engine.applySettings(updated);
+        updateAndApply('reducedMotion', this.settingReducedMotion.checked);
       });
 
       this.controlModeBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           MI.audio.playUiClick(false);
           const mode = btn.dataset.controlMode;
-          const updated = MI.storage.updateSetting('controlMode', mode);
-          this.engine.applySettings(updated);
+          updateAndApply('controlMode', mode);
           this._syncControlModeButtons(mode);
         });
       });
@@ -300,44 +368,101 @@
         this.showToast('Progress Reset');
         MI.audio.playUiClick(false);
       });
+    }
 
-      // Touch / On-screen Tilt & Strike buttons
-      this._bindTouchHoldButton('btn-tilt-left', 'left');
-      this._bindTouchHoldButton('btn-tilt-right', 'right');
+    _bindTouchControls() {
+      bindHoldControl(
+        document.getElementById('btn-tilt-left'),
+        () => this.engine.input.setTouchTilt('left', true),
+        () => this.engine.input.setTouchTilt('left', false)
+      );
+      bindHoldControl(
+        document.getElementById('btn-tilt-right'),
+        () => this.engine.input.setTouchTilt('right', true),
+        () => this.engine.input.setTouchTilt('right', false)
+      );
+      bindHoldControl(
+        document.getElementById('btn-strike'),
+        () => this.engine.input.triggerStrike(),
+        () => {}
+      );
+    }
 
-      const strikeBtn = document.getElementById('btn-strike');
-      if (strikeBtn) {
-        const trigger = (e) => {
-          e.preventDefault();
-          strikeBtn.classList.add('is-pressed');
-          this.engine.input.triggerStrike();
-        };
-        const release = () => strikeBtn.classList.remove('is-pressed');
-        strikeBtn.addEventListener('pointerdown', trigger);
-        strikeBtn.addEventListener('pointerup', release);
-        strikeBtn.addEventListener('pointerleave', release);
-        strikeBtn.addEventListener('pointercancel', release);
+    // ---------------- State & Overlay Synchronization ----------------
+    handleStateChange(nextState, prevState, payload = {}) {
+      // Clear any modal overlay when transitioning between primary game states
+      this.activeOverlay = null;
+
+      if (nextState === STATES.MENU) {
+        this.refreshMenuStats();
+      } else if (nextState === STATES.LEVEL_SELECT) {
+        this.renderLevelSelect();
+      } else if (nextState === STATES.VICTORY && payload.result) {
+        this._populateVictory(payload.result);
+      } else if (nextState === STATES.GAME_OVER && payload.result) {
+        this._populateGameOver(payload.result);
+      }
+
+      this.syncToState(nextState);
+    }
+
+    handleEscapeKey() {
+      // Priority 1: close How To Play or Settings modal overlay
+      if (this.activeOverlay) {
+        this.closeOverlay();
+        return;
+      }
+      const state = this.engine.getState();
+      if (state === STATES.GAMEPLAY || state === STATES.PAUSED) {
+        this.engine.togglePause();
+      } else if (state === STATES.LEVEL_SELECT) {
+        this.engine.goToMenu('escape_key');
       }
     }
 
-    _bindTouchHoldButton(id, dir) {
-      const btn = document.getElementById(id);
-      if (!btn) return;
-      const start = (e) => {
-        e.preventDefault();
-        btn.classList.add('is-pressed');
-        this.engine.input.setTouchTilt(dir, true);
-      };
-      const end = () => {
-        btn.classList.remove('is-pressed');
-        this.engine.input.setTouchTilt(dir, false);
-      };
-      btn.addEventListener('pointerdown', start);
-      btn.addEventListener('pointerup', end);
-      btn.addEventListener('pointerleave', end);
-      btn.addEventListener('pointercancel', end);
+    openOverlay(name) {
+      if (name !== 'howto' && name !== 'settings') return;
+      this.activeOverlay = name;
+      this.syncToState(this.engine.getState());
     }
 
+    closeOverlay() {
+      if (!this.activeOverlay) return;
+      this.activeOverlay = null;
+      this.syncToState(this.engine.getState());
+    }
+
+    syncToState(state) {
+      const overlay = this.activeOverlay;
+      const inGameFamily =
+        state === STATES.GAMEPLAY ||
+        state === STATES.PAUSED ||
+        state === STATES.VICTORY ||
+        state === STATES.GAME_OVER;
+
+      // Primary screen visibility mirrors the exact canonical state
+      const visibility = {
+        menu: state === STATES.MENU && !overlay,
+        levels: state === STATES.LEVEL_SELECT && !overlay,
+        howto: overlay === 'howto',
+        settings: overlay === 'settings',
+        pause: state === STATES.PAUSED && !overlay,
+        victory: state === STATES.VICTORY && !overlay,
+        defeat: state === STATES.GAME_OVER && !overlay
+      };
+
+      Object.entries(this.screens).forEach(([key, el]) => {
+        if (el) el.classList.toggle('is-active', Boolean(visibility[key]));
+      });
+
+      if (this.gameScreen) {
+        this.gameScreen.classList.toggle('is-active', inGameFamily);
+      }
+
+      this.menuScene.setActive(state === STATES.MENU && !overlay);
+    }
+
+    // ---------------- View Population Helpers ----------------
     _syncSettingsUI() {
       const s = MI.storage.getSettings();
       const volPct = Math.round(s.masterVolume * 100);
@@ -364,50 +489,13 @@
     }
 
     _updateMuteIcons(enabled) {
-      const icon = enabled
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      const icon = getMuteIconSvg(enabled);
       [this.btnQuickMute, this.btnHudMute].forEach((btn) => {
         if (!btn) return;
         btn.innerHTML = icon;
         btn.setAttribute('aria-label', enabled ? 'Mute audio' : 'Unmute audio');
         btn.title = enabled ? 'Mute audio' : 'Unmute audio';
       });
-    }
-
-    showScreen(name) {
-      this.currentScreen = name;
-      // Keep the 1280x720 gameplay scene mounted beneath pause / result / pause-settings overlays
-      const keepGameVisible =
-        name === 'playing' ||
-        name === 'pause' ||
-        name === 'victory' ||
-        name === 'defeat' ||
-        (name === 'settings' && this.lastModalReturn === 'pause');
-
-      Object.entries(this.screens).forEach(([key, el]) => {
-        if (el) el.classList.toggle('is-active', key === name);
-      });
-
-      if (this.gameScreen) {
-        this.gameScreen.classList.toggle('is-active', keepGameVisible);
-      }
-      this.menuScene.setActive(name === 'menu');
-
-      if (name === 'menu') {
-        this.refreshMenuStats();
-      }
-    }
-
-    goHome() {
-      this.engine.returnToMenu();
-      this.showScreen('menu');
-    }
-
-    launchLevel(levelId) {
-      this.activeResultLevelId = levelId;
-      this.showScreen('playing');
-      this.engine.startLevel(levelId);
     }
 
     refreshMenuStats() {
@@ -427,39 +515,14 @@
         this.levelsSummaryPill.textContent = `${summary.totalStars} / ${summary.maxStars} Stars`;
       }
 
-      this.levelGrid.innerHTML = MI.LEVELS.map((level) => {
-        const p = MI.storage.getLevelProgress(level.id);
-        const starsHtml = [1, 2, 3].map((n) => STAR_SVG(p.stars >= n)).join('');
-        const mutedBadge = level.mutedBars.length ? `<span>${level.mutedBars.length} muted</span>` : '';
-        const swayBadge = level.swayAmp > 0 ? '<span>Tide Sway</span>' : '';
-
-        return `
-          <button type="button" class="level-card ${p.completed ? 'is-completed' : ''}" data-level-id="${level.id}">
-            <div class="level-card__top">
-              <span class="level-card__num">STAGE ${String(level.id).padStart(2, '0')}</span>
-              <span class="pill ${level.id >= 6 ? 'pill--gold' : ''}">${level.difficulty}</span>
-            </div>
-            <div class="level-card__title">${level.title}</div>
-            <div class="level-card__meta">
-              <span>${level.subtitle}</span>
-              <span>${level.sequence.length} notes</span>
-              <span>±${level.maxTiltDeg}°</span>
-              ${mutedBadge}
-              ${swayBadge}
-            </div>
-            <p class="level-card__desc">${level.description}</p>
-            <div class="level-card__bottom">
-              <div class="stars" aria-label="${p.stars} of 3 stars">${starsHtml}</div>
-              <span>${p.bestScore > 0 ? p.bestScore.toLocaleString() : 'NEW'}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
+      this.levelGrid.innerHTML = MI.LEVELS
+        .map((level) => buildLevelCardMarkup(level, MI.storage.getLevelProgress(level.id)))
+        .join('');
 
       this.levelGrid.querySelectorAll('.level-card').forEach((card) => {
         card.addEventListener('click', () => {
           MI.audio.playUiClick(true);
-          this.launchLevel(Number(card.dataset.levelId));
+          this.engine.startLevel(Number(card.dataset.levelId), 'level_select_card');
         });
       });
     }
@@ -471,8 +534,7 @@
       this.hudCombo.textContent = data.combo > 0 ? `${data.combo} · ${data.mult.toFixed(1)}×` : '0 · 1.0×';
       this.hudTarget.textContent = data.targetNote;
       if (this.hudAngle && typeof data.tiltDeg === 'number') {
-        const sign = data.tiltDeg > 0.04 ? '+' : '';
-        this.hudAngle.textContent = `${sign}${data.tiltDeg.toFixed(1)}°`;
+        this.hudAngle.textContent = formatAngleDeg(data.tiltDeg);
       }
       this.hudProgress.textContent = `Note ${data.progressText}`;
 
@@ -482,34 +544,24 @@
       this.hudResonanceText.textContent = `${pct}%`;
     }
 
-    onPause() {
-      this.showScreen('pause');
-    }
-
-    onResume() {
-      this.showScreen('playing');
-    }
-
-    onVictory(res) {
+    _populateVictory(res) {
       this.activeResultLevelId = res.level.id;
       this.victoryTitle.textContent = res.level.title;
       this.victorySubtitle.textContent = `Resonance preserved · +${res.integrityBonus} integrity bonus · ${res.perfectCount} perfect strikes`;
-      this.victoryStars.innerHTML = [1, 2, 3].map((n) => STAR_SVG(res.stars >= n, true)).join('');
+      this.victoryStars.innerHTML = renderStarRow(res.stars, true);
       this.victoryScore.textContent = res.score.toLocaleString();
       this.victoryBest.textContent = res.bestScore.toLocaleString();
       this.victoryCombo.textContent = `${res.maxCombo}×`;
       this.btnNextLevel.textContent = res.level.id < MI.LEVELS.length ? 'Next Stage' : 'Play Encore';
       this.refreshMenuStats();
       this.renderLevelSelect();
-      this.showScreen('victory');
     }
 
-    onDefeat(res) {
+    _populateGameOver(res) {
       this.activeResultLevelId = res.level.id;
       this.defeatSubtitle.textContent = `Resonance faded on Stage ${res.level.id} (${res.level.title}). Steady the inclinometer and try again.`;
       this.defeatScore.textContent = res.score.toLocaleString();
       this.defeatProgress.textContent = `${res.stepIndex}/${res.totalSteps}`;
-      this.showScreen('defeat');
     }
 
     showToast(message) {

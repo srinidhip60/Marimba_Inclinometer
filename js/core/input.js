@@ -130,13 +130,19 @@
           break;
         case 'KeyP':
         case 'Escape':
-          if (this.callbacks.onPauseToggle) {
+          if (e.code === 'Escape' && this.callbacks.onEscape) {
+            e.preventDefault();
+            this.callbacks.onEscape();
+          } else if (this.callbacks.onPauseToggle) {
             e.preventDefault();
             this.callbacks.onPauseToggle();
           }
           break;
         case 'KeyR':
-          if (active && this.callbacks.onRestart) {
+          if (this.callbacks.canRestart && this.callbacks.canRestart()) {
+            e.preventDefault();
+            if (this.callbacks.onRestart) this.callbacks.onRestart();
+          } else if (active && this.callbacks.onRestart) {
             e.preventDefault();
             this.callbacks.onRestart();
           }
