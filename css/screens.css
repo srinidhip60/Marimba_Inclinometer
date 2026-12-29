@@ -569,6 +569,52 @@
   color: var(--teal-200);
 }
 
+.hud-card__value--warn {
+  color: var(--gold-300);
+}
+
+.hud-card__value--danger {
+  color: var(--danger-400);
+}
+
+.overload-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(54, 15, 22, 0.9);
+  border: 1px solid rgba(239, 111, 108, 0.72);
+  color: #ffd7d5;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 0 22px rgba(239, 111, 108, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.overload-banner.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.overload-banner__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger-400);
+  box-shadow: 0 0 10px var(--danger-400);
+}
+
 .hud-card__sub {
   font-size: 0.71rem;
   color: var(--text-secondary);

@@ -124,6 +124,10 @@
       this.hudCombo = document.getElementById('hud-combo');
       this.hudTarget = document.getElementById('hud-target');
       this.hudAngle = document.getElementById('hud-angle');
+      this.hudBalance = document.getElementById('hud-balance');
+      this.hudBalanceState = document.getElementById('hud-balance-state');
+      this.overloadBanner = document.getElementById('overload-banner');
+      this.overloadBannerText = document.getElementById('overload-banner-text');
       this.hudProgress = document.getElementById('hud-progress');
       this.hudResonanceFill = document.getElementById('hud-resonance-fill');
       this.hudResonanceText = document.getElementById('hud-resonance-text');
@@ -535,6 +539,32 @@
       this.hudTarget.textContent = data.targetNote;
       if (this.hudAngle && typeof data.tiltDeg === 'number') {
         this.hudAngle.textContent = formatAngleDeg(data.tiltDeg);
+      }
+      if (this.hudBalance && typeof data.balancePct === 'number') {
+        this.hudBalance.textContent = `${data.balancePct}%`;
+        this.hudBalance.classList.remove('hud-card__value--teal', 'hud-card__value--warn', 'hud-card__value--danger');
+        if (data.overloaded || !data.stable) {
+          this.hudBalance.classList.add('hud-card__value--danger');
+          if (this.hudBalanceState) this.hudBalanceState.textContent = data.overloaded ? 'Overload' : 'Unstable';
+        } else if (data.balancePct < 75) {
+          this.hudBalance.classList.add('hud-card__value--warn');
+          if (this.hudBalanceState) this.hudBalanceState.textContent = 'Caution';
+        } else {
+          this.hudBalance.classList.add('hud-card__value--teal');
+          if (this.hudBalanceState) this.hudBalanceState.textContent = 'Stable';
+        }
+      }
+      if (this.overloadBanner) {
+        const showAlert = Boolean(data.overloaded || data.stable === false);
+        this.overloadBanner.classList.toggle('is-visible', showAlert);
+        if (showAlert && this.overloadBannerText) {
+          const list = Array.isArray(data.overloadedRails) && data.overloadedRails.length
+            ? ` (${data.overloadedRails.join(', ')})`
+            : '';
+          this.overloadBannerText.textContent = data.overloaded
+            ? `RAIL OVERLOAD${list} — LEVEL INCLINOMETER`
+            : 'NETWORK UNSTABLE — STABILIZE TO COMPLETE';
+        }
       }
       this.hudProgress.textContent = `Note ${data.progressText}`;
 

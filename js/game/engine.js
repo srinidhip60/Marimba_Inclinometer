@@ -33,6 +33,7 @@
       bars: [],
       rails: [],
       activeRailIndex: 0,
+      stability: { balancePct: 100, stable: true, overloaded: false, caution: false, overloadedRails: [], rails: [] },
       ball: MI.entities.createBall(0),
       elapsed: 0,
       userTiltDeg: 0,
@@ -408,6 +409,15 @@
       st.mutedCooldown = Math.max(0, st.mutedCooldown - dt);
 
       MI.physics.stepTilt(st, this.input, st.level, dt);
+      if (MI.stability) {
+        st.stability = MI.stability.evaluateNetwork(
+          st.rails,
+          st.tiltDeg,
+          st.level.maxTiltDeg,
+          st.level,
+          st.ball.x
+        );
+      }
 
       const targetBar = st.bars[st.targetBarIndex];
       const currentBar = MI.entities.getBarAtX(st.bars, st.ball.x);
@@ -625,6 +635,18 @@
       const st = this.state;
       const nextStep = st.stepIndex + 1;
       if (nextStep >= st.level.sequence.length) {
+        // Prevent completion while the rail network is unstable or overloaded
+        if (st.stability && !st.stability.stable) {
+          const msg = st.stability.overloaded
+            ? 'OVERLOAD! STABILIZE TO FINISH'
+            : 'UNSTABLE! LEVEL TO FINISH';
+          this.particles.spawnPopup(this.renderer.pivotX, this.renderer.pivotY - 70, msg, C.COLORS.danger, 16);
+          st.shake = Math.max(st.shake, 0.35);
+          st.targetTimer = Math.max(st.targetTimer, 2.2);
+          MI.audio.playMiss();
+          this._pushHud(true);
+          return;
+        }
         this._finishVictory();
       } else {
         this._setupStepTarget(nextStep);
@@ -696,6 +718,10 @@
         mult: computeComboMultiplier(st.combo),
         resonance: st.resonance,
         tiltDeg: st.tiltDeg,
+        balancePct: st.stability ? st.stability.balancePct : 100,
+        stable: st.stability ? st.stability.stable : true,
+        overloaded: st.stability ? st.stability.overloaded : false,
+        overloadedRails: st.stability ? st.stability.overloadedRails : [],
         targetNote: targetBar ? targetBar.label : '--',
         progressText: `${Math.min(st.stepIndex + 1, st.level.sequence.length)}/${st.level.sequence.length}`
       };

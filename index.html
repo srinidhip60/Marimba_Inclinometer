@@ -379,6 +379,12 @@
             <span class="hud-card__sub">Live</span>
           </div>
 
+          <div class="hud-card hud-card--balance">
+            <span class="hud-card__label">Balance</span>
+            <span id="hud-balance" class="hud-card__value hud-card__value--teal">100%</span>
+            <span id="hud-balance-state" class="hud-card__sub">Stable</span>
+          </div>
+
           <div class="hud-card">
             <span class="hud-card__label">Resonance · <span id="hud-resonance-text">100%</span></span>
             <div class="hud-resonance">
@@ -414,6 +420,10 @@
             height="720"
             aria-label="Marimba Inclinometer 1280 by 720 gameplay canvas"
           ></canvas>
+          <div id="overload-banner" class="overload-banner" role="alert" aria-live="polite">
+            <span class="overload-banner__dot" aria-hidden="true"></span>
+            <span id="overload-banner-text">RAIL OVERLOAD — LEVEL INCLINOMETER</span>
+          </div>
           <span class="stage-res-badge" aria-hidden="true">1280 × 720</span>
         </div>
       </div>
@@ -542,6 +552,7 @@
   <script src="js/core/particles.js"></script>
   <script src="js/game/entities.js"></script>
   <script src="js/game/rails.js"></script>
+  <script src="js/game/stability.js"></script>
   <script src="js/game/physics.js"></script>
   <script src="js/game/amphitheater.js"></script>
   <script src="js/game/inclinometer.js"></script>
