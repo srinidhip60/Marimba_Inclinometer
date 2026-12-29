@@ -180,14 +180,15 @@
         { x: 1104, y: 404 }
       ]
     },
-    // Level 2: 3 sculpted switchback rails — balanced alternating slope
+    // Level 2: 4 steeper interconnected switchback rails — increased balancing challenge
     2: {
-      style: { thickness: 17, cornerRadius: 8.5, noteTicks: 7 },
+      style: { thickness: 16, cornerRadius: 8, noteTicks: 7 },
       points: [
-        { x: 1136, y: 148 },
-        { x: 144, y: 236 },
-        { x: 1112, y: 344 },
-        { x: 182, y: 448 }
+        { x: 1138, y: 128 },
+        { x: 142, y: 238 },
+        { x: 1126, y: 356 },
+        { x: 156, y: 472 },
+        { x: 1088, y: 558 }
       ]
     },
     // Level 3: 4 interconnected switchback rails — tighter melodic cascade

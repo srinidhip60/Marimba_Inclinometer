@@ -133,6 +133,22 @@
       return nodes;
     }
 
+    // Level 2: exactly 3 charged nodes (2 positive teal, 1 negative gold) across 4+ rails
+    if (levelId === 2 && list.length >= 4) {
+      const n1 = createNode({ id: 'L2-N1+', charge: CHARGE.POSITIVE, t: 0.30, phase: 0.2 });
+      assignNodeToRail(n1, list[0].id, nodes, railsById, n1.t);
+      nodes.push(n1);
+
+      const n2 = createNode({ id: 'L2-N2-', charge: CHARGE.NEGATIVE, t: 0.56, phase: 1.4 });
+      assignNodeToRail(n2, list[1].id, nodes, railsById, n2.t);
+      nodes.push(n2);
+
+      const n3 = createNode({ id: 'L2-N3+', charge: CHARGE.POSITIVE, t: 0.68, phase: 2.6 });
+      assignNodeToRail(n3, list[2].id, nodes, railsById, n3.t);
+      nodes.push(n3);
+      return nodes;
+    }
+
     for (let i = 0; i < list.length; i++) {
       const rail = list[i];
       const posNode = createNode({
