@@ -32,6 +32,9 @@
       level: initialLevel,
       bars: [],
       rails: [],
+      railsById: {},
+      nodes: [],
+      nodeReport: { hasConflicts: false, conflicts: [], collisions: [] },
       activeRailIndex: 0,
       stability: { balancePct: 100, stable: true, overloaded: false, caution: false, overloadedRails: [], rails: [] },
       ball: MI.entities.createBall(0),
@@ -285,6 +288,11 @@
       this.state.level = showcaseLevel;
       this.state.bars = MI.entities.buildBars(showcaseLevel);
       this.state.rails = MI.rails ? MI.rails.buildLevelRails(showcaseLevel) : [];
+      this.state.railsById = MI.rails ? MI.rails.indexRailsById(this.state.rails) : {};
+      this.state.nodes = MI.nodes ? MI.nodes.buildLevelNodes(showcaseLevel, this.state.rails) : [];
+      this.state.nodeReport = MI.nodes
+        ? MI.nodes.detectCollisionsAndConflicts(this.state.nodes, this.state.railsById)
+        : { hasConflicts: false, conflicts: [], collisions: [] };
       this.state.activeRailIndex = 0;
       this.state.ball = MI.entities.createBall(0);
       this.state.targetBarIndex = 3;
@@ -303,6 +311,11 @@
       st.level = level;
       st.bars = MI.entities.buildBars(level);
       st.rails = MI.rails ? MI.rails.buildLevelRails(level) : [];
+      st.railsById = MI.rails ? MI.rails.indexRailsById(st.rails) : {};
+      st.nodes = MI.nodes ? MI.nodes.buildLevelNodes(level, st.rails) : [];
+      st.nodeReport = MI.nodes
+        ? MI.nodes.detectCollisionsAndConflicts(st.nodes, st.railsById)
+        : { hasConflicts: false, conflicts: [], collisions: [] };
       st.activeRailIndex = 0;
       const startBar = st.bars[Math.min(st.bars.length - 1, Math.floor(st.bars.length / 2))];
       st.ball = MI.entities.createBall(startBar.x);
@@ -417,6 +430,9 @@
           st.level,
           st.ball.x
         );
+      }
+      if (MI.nodes) {
+        st.nodeReport = MI.nodes.detectCollisionsAndConflicts(st.nodes, st.railsById);
       }
 
       const targetBar = st.bars[st.targetBarIndex];
@@ -722,6 +738,10 @@
         stable: st.stability ? st.stability.stable : true,
         overloaded: st.stability ? st.stability.overloaded : false,
         overloadedRails: st.stability ? st.stability.overloadedRails : [],
+        nodeConflict: st.nodeReport ? st.nodeReport.hasConflicts : false,
+        nodeConflictText: (st.nodeReport && st.nodeReport.conflicts && st.nodeReport.conflicts[0])
+          ? st.nodeReport.conflicts[0].message
+          : '',
         targetNote: targetBar ? targetBar.label : '--',
         progressText: `${Math.min(st.stepIndex + 1, st.level.sequence.length)}/${st.level.sequence.length}`
       };

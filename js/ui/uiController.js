@@ -555,15 +555,19 @@
         }
       }
       if (this.overloadBanner) {
-        const showAlert = Boolean(data.overloaded || data.stable === false);
+        const showAlert = Boolean(data.overloaded || data.stable === false || data.nodeConflict);
         this.overloadBanner.classList.toggle('is-visible', showAlert);
         if (showAlert && this.overloadBannerText) {
-          const list = Array.isArray(data.overloadedRails) && data.overloadedRails.length
-            ? ` (${data.overloadedRails.join(', ')})`
-            : '';
-          this.overloadBannerText.textContent = data.overloaded
-            ? `RAIL OVERLOAD${list} — LEVEL INCLINOMETER`
-            : 'NETWORK UNSTABLE — STABILIZE TO COMPLETE';
+          if (data.nodeConflict) {
+            this.overloadBannerText.textContent = data.nodeConflictText || 'CHARGE CONFLICT DETECTED ON RAIL';
+          } else {
+            const list = Array.isArray(data.overloadedRails) && data.overloadedRails.length
+              ? ` (${data.overloadedRails.join(', ')})`
+              : '';
+            this.overloadBannerText.textContent = data.overloaded
+              ? `RAIL OVERLOAD${list} — LEVEL INCLINOMETER`
+              : 'NETWORK UNSTABLE — STABILIZE TO COMPLETE';
+          }
         }
       }
       this.hudProgress.textContent = `Note ${data.progressText}`;

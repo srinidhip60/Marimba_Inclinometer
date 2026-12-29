@@ -122,6 +122,15 @@
           showAngleMarkings: !isMenuBg,
           extraTiltDeg: isMenuBg ? 0 : state.tiltDeg * 0.12
         });
+        if (MI.nodes && Array.isArray(state.nodes) && state.nodes.length > 0) {
+          MI.nodes.drawNodeNetwork(
+            ctx,
+            state.nodes,
+            state.nodeReport,
+            state.elapsed,
+            isMenuBg ? 0.45 : 0.88
+          );
+        }
         ctx.restore();
       }
 
