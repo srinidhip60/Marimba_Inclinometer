@@ -58,6 +58,7 @@
       angleGate: null,
       gem: null,
       score: 0,
+      moves: 0,
       combo: 0,
       maxCombo: 0,
       perfectCount: 0,
@@ -360,6 +361,7 @@
 
       if (check.valid && MI.nodes) {
         MI.nodes.assignNodeToRail(node, drag.hoverRailId, this.state.nodes, this.state.railsById, drag.hoverT);
+        if (drag.hoverRailId !== drag.originRailId) this.state.moves += 1;
         MI.audio.playGem();
         this.particles.spawnSparks(node.x, node.y, node.color, 12, 130);
         this.particles.spawnPopup(node.x, node.y - 20, `${node.id} → ${drag.hoverRailId}`, node.color, 12);
@@ -472,6 +474,7 @@
       const startBar = st.bars[Math.min(st.bars.length - 1, Math.floor(st.bars.length / 2))];
       st.ball = MI.entities.createBall(startBar.x);
       st.score = 0;
+      st.moves = 0;
       st.combo = 0;
       st.maxCombo = 0;
       st.perfectCount = 0;
@@ -927,6 +930,10 @@
         mult: computeComboMultiplier(st.combo),
         resonance: st.resonance,
         tiltDeg: st.tiltDeg,
+        moves: st.moves || 0,
+        nodeCount: Array.isArray(st.nodes) ? st.nodes.length : 0,
+        rhythmPct: this.dampener ? this.dampener.getAccuracyPct() : 100,
+        rhythmOpen: this.dampener ? this.dampener.isWindowOpen() : true,
         balancePct: st.stability ? st.stability.balancePct : 100,
         stable: st.stability ? st.stability.stable : true,
         overloaded: st.stability ? st.stability.overloaded : false,

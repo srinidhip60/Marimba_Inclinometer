@@ -131,6 +131,10 @@
       this.hudAngle = document.getElementById('hud-angle');
       this.hudBalance = document.getElementById('hud-balance');
       this.hudBalanceState = document.getElementById('hud-balance-state');
+      this.hudNodes = document.getElementById('hud-nodes');
+      this.hudMoves = document.getElementById('hud-moves');
+      this.hudRhythm = document.getElementById('hud-rhythm');
+      this.hudRhythmState = document.getElementById('hud-rhythm-state');
       this.overloadBanner = document.getElementById('overload-banner');
       this.overloadBannerText = document.getElementById('overload-banner-text');
       this.hudProgress = document.getElementById('hud-progress');
@@ -549,6 +553,18 @@
       this.hudTarget.textContent = data.targetNote;
       if (this.hudAngle && typeof data.tiltDeg === 'number') {
         this.hudAngle.textContent = formatAngleDeg(data.tiltDeg);
+      }
+      if (this.hudNodes && typeof data.nodeCount === 'number') {
+        this.hudNodes.textContent = String(data.nodeCount);
+      }
+      if (this.hudMoves && typeof data.moves === 'number') {
+        this.hudMoves.textContent = `Moves ${data.moves}`;
+      }
+      if (this.hudRhythm && typeof data.rhythmPct === 'number') {
+        this.hudRhythm.textContent = `${data.rhythmPct}%`;
+        if (this.hudRhythmState) {
+          this.hudRhythmState.textContent = data.rhythmOpen ? 'Open' : 'Locked';
+        }
       }
       if (this.hudBalance && typeof data.balancePct === 'number') {
         this.hudBalance.textContent = `${data.balancePct}%`;
