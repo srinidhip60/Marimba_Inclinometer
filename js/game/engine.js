@@ -886,6 +886,18 @@
       this.particles.spawnSparks(this.renderer.pivotX, this.renderer.pivotY - 20, C.COLORS.goldBright, 30, 260);
       this.particles.spawnSparks(this.renderer.pivotX, this.renderer.pivotY - 20, C.COLORS.tealBright, 24, 240);
 
+      // Grand Finale multi-ring firework animation on Level 5 completion
+      if (st.level.id === 5) {
+        const offsets = [-220, 0, 220];
+        offsets.forEach((ox, idx) => {
+          const cx = this.renderer.pivotX + ox;
+          const cy = this.renderer.pivotY - 40 - (idx === 1 ? 50 : 0);
+          this.particles.spawnRipple(cx, cy, idx % 2 === 0 ? C.COLORS.tealBright : C.COLORS.goldBright, 300, 3.6);
+          this.particles.spawnSparks(cx, cy, idx % 2 === 0 ? C.COLORS.goldBright : C.COLORS.tealBright, 36, 310);
+        });
+        this.particles.spawnPopup(this.renderer.pivotX, this.renderer.pivotY - 110, 'GRAND FINALE COMPLETE!', C.COLORS.goldBright, 22);
+      }
+
       this.fsm.transition(STATES.VICTORY, { reason: 'phrase_complete', result });
     }
 

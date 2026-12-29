@@ -216,16 +216,17 @@
         { x: 168, y: 556 }
       ]
     },
-    // Level 5: 5 grand interconnected switchback rails — virtuoso zigzag
+    // Level 5: 6 tight interconnected switchback rails — grand finale virtuoso zigzag
     5: {
-      style: { thickness: 14, cornerRadius: 7, noteTicks: 8 },
+      style: { thickness: 12.5, cornerRadius: 6, noteTicks: 9 },
       points: [
-        { x: 138, y: 128 },
-        { x: 1142, y: 184 },
-        { x: 162, y: 264 },
-        { x: 1120, y: 348 },
-        { x: 172, y: 438 },
-        { x: 1094, y: 530 }
+        { x: 134, y: 120 },
+        { x: 1146, y: 174 },
+        { x: 146, y: 248 },
+        { x: 1134, y: 326 },
+        { x: 154, y: 404 },
+        { x: 1118, y: 484 },
+        { x: 172, y: 558 }
       ]
     },
     // Bonus stages 6–8 reuse the same switchback builder seamlessly

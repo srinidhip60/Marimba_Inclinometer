@@ -34,10 +34,6 @@
     };
   }
 
-  /**
-   * Validates whether `node` can be assigned to `railId`.
-   * Rule: No two identically charged nodes may occupy the same rail.
-   */
   function validateRailAssignment(node, railId, allNodes, railsById) {
     if (!node || !node.id) {
       return { valid: false, reason: 'INVALID_NODE', message: 'Node is missing a valid ID.' };
@@ -65,9 +61,6 @@
     return { valid: true, reason: 'OK', railId };
   }
 
-  /**
-   * Positions a node cleanly on its assigned rail at parameter `t`.
-   */
   function positionNodeOnRail(node, rail, t = node.t) {
     if (!rail || !MI.rails) return node;
     const clampedT = Math.max(0.08, Math.min(0.92, t));
@@ -79,9 +72,6 @@
     return node;
   }
 
-  /**
-   * Assigns a node to a target rail only if validation passes.
-   */
   function assignNodeToRail(node, railId, allNodes, railsById, t = node.t) {
     const validation = validateRailAssignment(node, railId, allNodes, railsById);
     if (!validation.valid) {
@@ -99,10 +89,42 @@
     return validation;
   }
 
-  /**
-   * Builds a valid initial set of alternating positive (teal) & negative (gold) nodes
-   * across the level's interconnected rails.
-   */
+  const LEVEL_NODE_SPECS = {
+    1: [
+      { id: 'L1-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.34, phase: 0.0 },
+      { id: 'L1-N2-', charge: CHARGE.NEGATIVE, rail: 1, t: 0.66, phase: 1.2 }
+    ],
+    2: [
+      { id: 'L2-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.30, phase: 0.2 },
+      { id: 'L2-N2-', charge: CHARGE.NEGATIVE, rail: 1, t: 0.56, phase: 1.4 },
+      { id: 'L2-N3+', charge: CHARGE.POSITIVE, rail: 2, t: 0.68, phase: 2.6 }
+    ],
+    3: [
+      { id: 'L3-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+      { id: 'L3-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.9 },
+      { id: 'L3-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.45, phase: 1.7 },
+      { id: 'L3-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.62, phase: 2.5 },
+      { id: 'L3-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.36, phase: 3.3 }
+    ],
+    4: [
+      { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
+      { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
+      { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
+      { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
+      { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
+      { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
+    ],
+    5: [
+      { id: 'L5-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.25, phase: 0.0 },
+      { id: 'L5-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.74, phase: 0.6 },
+      { id: 'L5-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.2 },
+      { id: 'L5-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 1.8 },
+      { id: 'L5-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.32, phase: 2.4 },
+      { id: 'L5-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.68, phase: 3.0 },
+      { id: 'L5-N7+', charge: CHARGE.POSITIVE, rail: 5, t: 0.50, phase: 3.6 }
+    ]
+  };
+
   function buildLevelNodes(level, rails) {
     const list = Array.isArray(rails) ? rails : [];
     if (list.length === 0) return [];
@@ -110,115 +132,14 @@
     const railsById = MI.rails ? MI.rails.indexRailsById(list) : {};
     const nodes = [];
     const levelId = (level && level.id) || 1;
+    const preset = LEVEL_NODE_SPECS[levelId];
 
-    // Level 1 tutorial: exactly 2 charged nodes (1 positive teal, 1 negative gold)
-    if (levelId === 1 && list.length >= 2) {
-      const posNode = createNode({
-        id: 'L1-N1+',
-        charge: CHARGE.POSITIVE,
-        t: 0.34,
-        phase: 0
-      });
-      assignNodeToRail(posNode, list[0].id, nodes, railsById, posNode.t);
-      nodes.push(posNode);
-
-      const negNode = createNode({
-        id: 'L1-N2-',
-        charge: CHARGE.NEGATIVE,
-        t: 0.66,
-        phase: 1.2
-      });
-      assignNodeToRail(negNode, list[1].id, nodes, railsById, negNode.t);
-      nodes.push(negNode);
-      return nodes;
-    }
-
-    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
-    if (levelId === 4 && list.length >= 6) {
-      const specs = [
-        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
-        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
-        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
-        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
-        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
-        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
-      ];
-      for (let i = 0; i < specs.length; i++) {
-        const sp = specs[i];
+    if (preset) {
+      for (let i = 0; i < preset.length; i++) {
+        const sp = preset[i];
+        const rail = list[Math.min(list.length - 1, sp.rail)];
         const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
-        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
-        nodes.push(node);
-      }
-      return nodes;
-    }
-
-    // Level 2: exactly 3 charged nodes (2 positive teal, 1 negative gold) across 4+ rails
-    if (levelId === 2 && list.length >= 4) {
-      const n1 = createNode({ id: 'L2-N1+', charge: CHARGE.POSITIVE, t: 0.30, phase: 0.2 });
-      assignNodeToRail(n1, list[0].id, nodes, railsById, n1.t);
-      nodes.push(n1);
-
-      const n2 = createNode({ id: 'L2-N2-', charge: CHARGE.NEGATIVE, t: 0.56, phase: 1.4 });
-      assignNodeToRail(n2, list[1].id, nodes, railsById, n2.t);
-      nodes.push(n2);
-
-      const n3 = createNode({ id: 'L2-N3+', charge: CHARGE.POSITIVE, t: 0.68, phase: 2.6 });
-      assignNodeToRail(n3, list[2].id, nodes, railsById, n3.t);
-      nodes.push(n3);
-      return nodes;
-    }
-
-    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
-    if (levelId === 4 && list.length >= 6) {
-      const specs = [
-        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
-        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
-        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
-        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
-        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
-        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
-      ];
-      for (let i = 0; i < specs.length; i++) {
-        const sp = specs[i];
-        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
-        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
-        nodes.push(node);
-      }
-      return nodes;
-    }
-
-    // Level 3: 5 mixed-charge nodes across 5+ rails
-    if (levelId === 3 && list.length >= 5) {
-      const specs = [
-        { id: 'L3-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
-        { id: 'L3-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.9 },
-        { id: 'L3-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.45, phase: 1.7 },
-        { id: 'L3-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.62, phase: 2.5 },
-        { id: 'L3-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.36, phase: 3.3 }
-      ];
-      for (let i = 0; i < specs.length; i++) {
-        const sp = specs[i];
-        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
-        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
-        nodes.push(node);
-      }
-      return nodes;
-    }
-
-    // Level 4: 6 mixed-charge nodes across 6 complex switchback rails
-    if (levelId === 4 && list.length >= 6) {
-      const specs = [
-        { id: 'L4-N1+', charge: CHARGE.POSITIVE, rail: 0, t: 0.28, phase: 0.1 },
-        { id: 'L4-N2-', charge: CHARGE.NEGATIVE, rail: 0, t: 0.72, phase: 0.7 },
-        { id: 'L4-N3+', charge: CHARGE.POSITIVE, rail: 1, t: 0.42, phase: 1.4 },
-        { id: 'L4-N4-', charge: CHARGE.NEGATIVE, rail: 2, t: 0.58, phase: 2.1 },
-        { id: 'L4-N5+', charge: CHARGE.POSITIVE, rail: 3, t: 0.34, phase: 2.8 },
-        { id: 'L4-N6-', charge: CHARGE.NEGATIVE, rail: 4, t: 0.66, phase: 3.5 }
-      ];
-      for (let i = 0; i < specs.length; i++) {
-        const sp = specs[i];
-        const node = createNode({ id: sp.id, charge: sp.charge, t: sp.t, phase: sp.phase });
-        assignNodeToRail(node, list[sp.rail].id, nodes, railsById, sp.t);
+        assignNodeToRail(node, rail.id, nodes, railsById, sp.t);
         nodes.push(node);
       }
       return nodes;
@@ -235,8 +156,7 @@
       assignNodeToRail(posNode, rail.id, nodes, railsById, posNode.t);
       nodes.push(posNode);
 
-      // Pair opposite-charge negative gold node on alternating rails
-      if (i % 2 === 0 || list.length <= 3) {
+      if (i % 2 === 0) {
         const negNode = createNode({
           id: `L${levelId}-N${i * 2 + 2}-`,
           charge: CHARGE.NEGATIVE,
@@ -251,10 +171,6 @@
     return nodes;
   }
 
-  /**
-   * Detects both rail-assignment conflicts (same charge on same rail) and
-   * spatial collisions between nodes.
-   */
   function detectCollisionsAndConflicts(nodes, railsById) {
     const list = Array.isArray(nodes) ? nodes : [];
     const collisions = [];
@@ -303,9 +219,6 @@
     };
   }
 
-  /**
-   * Draws all charged nodes and any active conflict arcs in logical 1280x720 space.
-   */
   function drawNodeNetwork(ctx, nodes, report, time = 0, alpha = 1) {
     const list = Array.isArray(nodes) ? nodes : [];
     if (list.length === 0) return;
@@ -313,7 +226,6 @@
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // Draw conflict lightning/warning rings for any colliding same-charge pairs
     if (report && Array.isArray(report.collisions)) {
       for (let i = 0; i < report.collisions.length; i++) {
         const c = report.collisions[i];
@@ -338,7 +250,6 @@
       ctx.save();
       ctx.translate(n.x, n.y);
 
-      // Outer aura
       const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.9);
       if (n.conflict) {
         aura.addColorStop(0, 'rgba(239, 111, 108, 0.55)');
@@ -355,7 +266,6 @@
       ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
       ctx.fill();
 
-      // Core orb
       ctx.fillStyle = isPos ? '#0f4f5c' : '#523a12';
       ctx.strokeStyle = n.conflict
         ? COLORS.danger
@@ -368,7 +278,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Polarity glyph (+ for Positive Teal, − for Negative Gold)
       ctx.strokeStyle = isPos ? '#d8fffb' : '#fff8dc';
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
