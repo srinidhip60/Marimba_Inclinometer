@@ -15,7 +15,10 @@
       this.delayNode = null;
       this.delayFeedback = null;
       this.volume = 0.78;
+      this.musicVolume = 0.45;
       this.sfxEnabled = true;
+      this.musicTimer = null;
+      this.musicStep = 0;
       this.unlocked = false;
     }
 
@@ -72,6 +75,69 @@
 
     setSfxEnabled(enabled) {
       this.sfxEnabled = Boolean(enabled);
+      if (!this.sfxEnabled) {
+        this.stopMusic();
+      } else if (this.unlocked) {
+        this.startMusic();
+      }
+    }
+
+    setMusicVolume(v) {
+      this.musicVolume = Math.max(0, Math.min(1, v));
+      if (this.musicVolume <= 0.01) {
+        this.stopMusic();
+      } else if (this.unlocked && this.sfxEnabled && !this.musicTimer) {
+        this.startMusic();
+      }
+    }
+
+    startMusic() {
+      if (this.musicTimer || !this.sfxEnabled || this.musicVolume <= 0.01) return;
+      // Original gentle marimba & woodblock pentatonic percussion ostinato
+      const pattern = [261.63, 329.63, 392.0, 329.63, 440.0, 392.0, 329.63, 293.66];
+      this.musicTimer = global.setInterval(() => {
+        if (!this.ctx || !this.sfxEnabled || this.musicVolume <= 0.01) return;
+        const f = pattern[this.musicStep % pattern.length];
+        this.playBar(f, 0.14 * this.musicVolume, {});
+        if (this.musicStep % 2 === 0) {
+          this.playRhythmPulse(0.18 * this.musicVolume);
+        }
+        this.musicStep += 1;
+      }, 460);
+    }
+
+    stopMusic() {
+      if (this.musicTimer) {
+        global.clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
+    }
+
+    playRhythmPulse(intensity = 0.25) {
+      if (!this.sfxEnabled || !this.ctx || !this.masterGain) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.22 * intensity, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.11);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    playNodePlace() {
+      if (!this.sfxEnabled) return;
+      this.playGem();
+    }
+
+    playWarning() {
+      if (!this.sfxEnabled) return;
+      this.playMiss();
     }
 
     playBar(frequency, intensity = 0.85, options = {}) {

@@ -148,6 +148,8 @@
       // Settings controls
       this.settingVolume = document.getElementById('setting-volume');
       this.settingVolumeVal = document.getElementById('setting-volume-val');
+      this.settingMusic = document.getElementById('setting-music');
+      this.settingMusicVal = document.getElementById('setting-music-val');
       this.settingSfx = document.getElementById('setting-sfx');
       this.settingSens = document.getElementById('setting-sensitivity');
       this.settingSensVal = document.getElementById('setting-sensitivity-val');
@@ -337,6 +339,13 @@
         MI.audio.playBar(523.25, 0.5);
       });
 
+      if (this.settingMusic) {
+        this.settingMusic.addEventListener('input', () => {
+          updateAndApply('musicVolume', Number(this.settingMusic.value) / 100);
+          this.settingMusicVal.textContent = `${this.settingMusic.value}%`;
+        });
+      }
+
       this.settingSfx.addEventListener('change', () => {
         const updated = updateAndApply('sfxEnabled', this.settingSfx.checked);
         this._updateMuteIcons(updated.sfxEnabled);
@@ -481,6 +490,11 @@
       const volPct = Math.round(s.masterVolume * 100);
       this.settingVolume.value = String(volPct);
       this.settingVolumeVal.textContent = `${volPct}%`;
+      if (this.settingMusic) {
+        const musPct = Math.round((s.musicVolume !== undefined ? s.musicVolume : 0.45) * 100);
+        this.settingMusic.value = String(musPct);
+        this.settingMusicVal.textContent = `${musPct}%`;
+      }
       this.settingSfx.checked = Boolean(s.sfxEnabled);
 
       const sensPct = Math.round(s.tiltSensitivity * 100);

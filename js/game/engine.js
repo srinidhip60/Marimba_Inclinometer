@@ -391,6 +391,9 @@
       this.settings = Object.assign({}, this.settings, newSettings);
       this.input.updateSettings(this.settings);
       MI.audio.setVolume(this.settings.masterVolume);
+      if (typeof MI.audio.setMusicVolume === 'function') {
+        MI.audio.setMusicVolume(this.settings.musicVolume !== undefined ? this.settings.musicVolume : 0.45);
+      }
       MI.audio.setSfxEnabled(this.settings.sfxEnabled);
     }
 

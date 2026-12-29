@@ -46,6 +46,7 @@
     // Default User Settings
     DEFAULT_SETTINGS: {
       masterVolume: 0.78,
+      musicVolume: 0.45,
       sfxEnabled: true,
       tiltSensitivity: 1.0,
       controlMode: 'hybrid', // 'hybrid' | 'keyboard' | 'pointer'
